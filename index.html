@@ -125,18 +125,28 @@
       cursor: pointer;
       padding: 4px 6px;
     }
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
     label.input-label {
       display: block;
       font-size: 13.5px;
       font-weight: 700;
       color: var(--ink);
-      margin-bottom: 6px;
+      margin: 0;
+    }
+    .input-wrap {
+      position: relative;
     }
     textarea.demand-input {
       width: 100%;
       border: 2px solid #cbd5e1;
       border-radius: 12px;
-      padding: 13px 14px;
+      padding: 13px 58px 13px 14px;
       font-size: 20px;
       font-weight: 800;
       color: var(--navy);
@@ -151,9 +161,48 @@
       border-color: var(--primary);
       background: #fff;
     }
+    .mic-btn {
+      position: absolute;
+      right: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid #bae6fd;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 19px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .mic-btn:active { transform: translateY(-50%) scale(0.95); }
+    .mic-btn.listening {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #fff;
+      animation: pulse 1.1s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5); }
+      70% { box-shadow: 0 0 0 11px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+    .voice-hint {
+      min-height: 17px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #0369a1;
+      margin-top: 5px;
+    }
+    .voice-hint.err { color: var(--err); }
+    .voice-hint.rec { color: #dc2626; }
     .preview-line {
       min-height: 18px;
-      margin-top: 6px;
+      margin-top: 4px;
       font-size: 12px;
       font-weight: 700;
       color: var(--primary);
@@ -179,6 +228,25 @@
     }
     .btn-primary:active { transform: scale(0.98); }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-erp-refresh {
+      width: 100%;
+      margin-top: 9px;
+      border: 1.5px solid #d97706;
+      border-radius: 12px;
+      background: #fffbeb;
+      color: #b45309;
+      font-size: 14.5px;
+      font-weight: 800;
+      padding: 12px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.08s, background 0.15s;
+    }
+    .btn-erp-refresh:active { transform: scale(0.98); background: #fef3c7; }
+    .btn-erp-refresh:disabled { opacity: 0.6; cursor: not-allowed; }
     .row-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -347,20 +415,28 @@
         <button class="btn-link" id="toggleSettingsBtn">⚙ সেটিংস</button>
       </div>
 
-      <label class="input-label" for="demandInput">রিকুইজিশন / ডিমান্ড নাম্বার লিখুন</label>
-      <textarea
-        id="demandInput"
-        class="demand-input"
-        rows="2"
-        inputmode="text"
-        placeholder="যেমন: 68412 অথবা 68412, 68415"
-      ></textarea>
+      <div class="label-row">
+        <label class="input-label" for="demandInput">রিকুইজিশন / ডিমান্ড নাম্বার</label>
+        <span style="font-size:11px;color:#0369a1;font-weight:700;">🎤 English Voice</span>
+      </div>
+      <div class="input-wrap">
+        <textarea
+          id="demandInput"
+          class="demand-input"
+          rows="2"
+          inputmode="text"
+          placeholder="68412 অথবা মাইকে বলুন"
+        ></textarea>
+        <button class="mic-btn" id="micBtn" type="button" title="ইংলিশে নাম্বার বলুন">🎤</button>
+      </div>
+      <div class="voice-hint" id="voiceHint"></div>
       <div class="preview-line" id="previewLine"></div>
       <p class="hint">
-        নাম্বার লিখে বাটনে চাপ দিলে কম্পিউটারের এক্সটেনশন নিজে থেকেই <strong>General Item Issue V2</strong> মেনুতে গিয়ে এন্ট্রি শুরু করবে।
+        মাইক বাটনে চাপ দিয়ে ইংলিশে নাম্বার বলুন (যেমন: <em>"68412"</em> বা <em>"68412 comma 68415"</em>), অথবা সরাসরি লিখে <strong>শুরু করুন</strong> চাপুন।
       </p>
 
       <button class="btn-primary" id="sendBtn">▶ কম্পিউটারে কাজ শুরু করুন</button>
+      <button class="btn-erp-refresh" id="erpRefreshBtn" type="button">↻ Logic Refresh বাটনে ক্লিক করুন</button>
 
       <div class="row-actions">
         <button class="btn-sec" id="clearBtn">✕ মুছুন</button>
@@ -416,8 +492,11 @@
 
       const el = (id) => document.getElementById(id);
       const demandInput = el('demandInput');
+      const micBtn = el('micBtn');
+      const voiceHint = el('voiceHint');
       const previewLine = el('previewLine');
       const sendBtn = el('sendBtn');
+      const erpRefreshBtn = el('erpRefreshBtn');
       const clearBtn = el('clearBtn');
       const repeatBtn = el('repeatBtn');
       const toggleSettingsBtn = el('toggleSettingsBtn');
@@ -450,6 +529,109 @@
           .map((x) => x.trim())
           .filter(Boolean);
       }
+
+      // Convert spoken English digits/words into clean requisition number(s)
+      function parseSpokenEnglishNumber(transcript) {
+        let t = ' ' + String(transcript || '').toLowerCase() + ' ';
+        t = t.replace(/\b(comma|and|next|slash)\b/g, ' , ');
+        t = t.replace(/\b(zero|oh|o)\b/g, '0')
+             .replace(/\bone\b/g, '1')
+             .replace(/\btwo\b|\bto\b|\btoo\b/g, '2')
+             .replace(/\bthree\b/g, '3')
+             .replace(/\bfour\b|\bfor\b/g, '4')
+             .replace(/\bfive\b/g, '5')
+             .replace(/\bsix\b/g, '6')
+             .replace(/\bseven\b/g, '7')
+             .replace(/\beight\b/g, '8')
+             .replace(/\bnine\b/g, '9');
+        t = t.replace(/\bdouble\s+(\d)/g, '$1$1').replace(/\btriple\s+(\d)/g, '$1$1$1');
+        // Keep only digits and commas, collapsing spaces within each number
+        const parts = t.split(',').map((p) => p.replace(/[^0-9]/g, '')).filter(Boolean);
+        return parts.join(', ');
+      }
+
+      // ---------- Voice Input (Web Speech API - en-US) ----------
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognition = null;
+      let isListening = false;
+
+      function setVoiceHint(text, cls) {
+        voiceHint.textContent = text || '';
+        voiceHint.className = 'voice-hint' + (cls ? ' ' + cls : '');
+      }
+
+      if (SpeechRec) {
+        recognition = new SpeechRec();
+        recognition.lang = 'en-US';
+        recognition.interimResults = true;
+        recognition.maxAlternatives = 1;
+        recognition.continuous = false;
+
+        recognition.onstart = () => {
+          isListening = true;
+          micBtn.classList.add('listening');
+          micBtn.textContent = '⏹';
+          setVoiceHint('🔴 শুনছি... ইংলিশে নাম্বার বলুন', 'rec');
+        };
+
+        recognition.onresult = (event) => {
+          let interim = '';
+          let finalTxt = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const tr = event.results[i][0].transcript;
+            if (event.results[i].isFinal) finalTxt += tr + ' ';
+            else interim += tr;
+          }
+          if (interim) {
+            setVoiceHint('শোনা হচ্ছে: "' + interim.trim() + '"', 'rec');
+          }
+          if (finalTxt.trim()) {
+            const cleaned = parseSpokenEnglishNumber(finalTxt);
+            if (cleaned) {
+              demandInput.value = cleaned;
+              updatePreview();
+              setVoiceHint('✔ নেওয়া হয়েছে: ' + cleaned, '');
+            } else {
+              setVoiceHint('⚠ নাম্বার বোঝা যায়নি ("' + finalTxt.trim() + '")। আবার বলুন।', 'err');
+            }
+          }
+        };
+
+        recognition.onerror = (e) => {
+          isListening = false;
+          micBtn.classList.remove('listening');
+          micBtn.textContent = '🎤';
+          if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+            setVoiceHint('✖ মাইক্রোফোন পারমিশন দিন (Chrome সেটিংস থেকে)।', 'err');
+          } else if (e.error === 'no-speech') {
+            setVoiceHint('কোনো শব্দ শোনা যায়নি। আবার চেষ্টা করুন।', 'err');
+          } else {
+            setVoiceHint('ভয়েস সমস্যা: ' + e.error, 'err');
+          }
+        };
+
+        recognition.onend = () => {
+          isListening = false;
+          micBtn.classList.remove('listening');
+          micBtn.textContent = '🎤';
+        };
+      }
+
+      micBtn.addEventListener('click', () => {
+        if (!SpeechRec || !recognition) {
+          setVoiceHint('⚠ এই ব্রাউজার বা লোকাল ফাইলে ভয়েস সাপোর্ট নেই। Chrome-এ ওপেন করুন।', 'err');
+          return;
+        }
+        if (isListening) {
+          try { recognition.stop(); } catch (e) {}
+          return;
+        }
+        try {
+          recognition.start();
+        } catch (e) {
+          setVoiceHint('⚠ ভয়েস চালু করা যায়নি: ' + e.message, 'err');
+        }
+      });
 
       function fmtTime(ts) {
         if (!ts) return '';
@@ -507,7 +689,7 @@
         updateProgress(st);
         statusMsg.textContent = cmd.message || ('ডিমান্ড #' + (cmd.demandNo || ''));
         statusMeta.textContent =
-          (cmd.demandNo ? 'ডিমান্ড: #' + cmd.demandNo + ' • ' : '') +
+          (cmd.demandNo ? (cmd.demandNo === 'Refresh' ? 'কমান্ড: Logic Refresh • ' : 'ডিমান্ড: #' + cmd.demandNo + ' • ') : '') +
           (cmd.updatedAt ? 'আপডেট: ' + fmtTime(cmd.updatedAt) : '');
       }
 
@@ -547,13 +729,14 @@
           }
           historyList.innerHTML = '';
           items.forEach((it) => {
+            const isRef = it.demandNo === 'Refresh' || it.command === 'refresh_erp';
             const row = document.createElement('div');
             row.className = 'h-item';
             row.innerHTML =
-              '<div class="h-left"><strong>#' + (it.demandNo || '—') + '</strong><span>' + (it.message || '') + ' • ' + fmtTime(it.updatedAt) + '</span></div>' +
+              '<div class="h-left"><strong>' + (isRef ? '↻ Logic Refresh' : ('#' + (it.demandNo || '—'))) + '</strong><span>' + (it.message || '') + ' • ' + fmtTime(it.updatedAt) + '</span></div>' +
               '<span class="badge ' + (it.status || '') + '">' + (it.status === 'completed' ? '✔' : it.status === 'error' ? '✖' : '•') + ' ' + (it.status || '') + '</span>';
             row.addEventListener('click', () => {
-              if (it.demandNo) {
+              if (!isRef && it.demandNo) {
                 demandInput.value = it.demandNo;
                 updatePreview();
                 demandInput.focus();
@@ -575,11 +758,44 @@
         }
       }
 
+      async function pushRemotePayload(payload, busyBtn, busyText, idleText) {
+        busyBtn.disabled = true;
+        busyBtn.textContent = busyText;
+        try {
+          const r = await fetch(dbUrl + '/remote_commands/' + encodeURIComponent(pcId) + '.json', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!r.ok) {
+            setConn(false, 'ত্রুটি (' + r.status + ')');
+            statusBadge.className = 'badge error';
+            statusBadge.textContent = '✖ ব্যর্থ';
+            statusMsg.textContent = 'Firebase-এ পাঠানো যায়নি। Rules (.read/.write: true) চেক করুন।';
+            return false;
+          }
+          setConn(true, 'সংযুক্ত');
+          renderStatus(payload);
+          startFastPolling();
+          setTimeout(fetchHistory, 1800);
+          return true;
+        } catch (e) {
+          setConn(false, 'অফলাইন');
+          statusBadge.className = 'badge error';
+          statusBadge.textContent = '✖ নেটওয়ার্ক সমস্যা';
+          statusMsg.textContent = 'ইন্টারনেট বা Firebase URL চেক করুন।';
+          return false;
+        } finally {
+          busyBtn.disabled = false;
+          busyBtn.textContent = idleText;
+        }
+      }
+
       async function sendCommand() {
         const items = parseDemands(demandInput.value);
         if (!items.length) {
           demandInput.focus();
-          previewLine.textContent = '⚠ দয়া করে কমপক্ষে ১টি নাম্বার লিখুন।';
+          previewLine.textContent = '⚠ দয়া করে কমপক্ষে ১টি নাম্বার লিখুন বা ভয়েসে বলুন।';
           return;
         }
         const now = Date.now();
@@ -594,39 +810,29 @@
           createdAt: now,
           updatedAt: now
         };
-
-        sendBtn.disabled = true;
-        sendBtn.textContent = '⏳ পাঠানো হচ্ছে...';
-        try {
-          const r = await fetch(dbUrl + '/remote_commands/' + encodeURIComponent(pcId) + '.json', {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (!r.ok) {
-            setConn(false, 'ত্রুটি (' + r.status + ')');
-            statusBadge.className = 'badge error';
-            statusBadge.textContent = '✖ ব্যর্থ';
-            statusMsg.textContent = 'Firebase-এ পাঠানো যায়নি। Rules (.read/.write: true) চেক করুন।';
-          } else {
-            lastSentDemand = demandNo;
-            localStorage.setItem('saju_remote_last_demand', demandNo);
-            setConn(true, 'সংযুক্ত');
-            renderStatus(payload);
-            demandInput.value = '';
-            updatePreview();
-            startFastPolling();
-            setTimeout(fetchHistory, 1800);
-          }
-        } catch (e) {
-          setConn(false, 'অফলাইন');
-          statusBadge.className = 'badge error';
-          statusBadge.textContent = '✖ নেটওয়ার্ক সমস্যা';
-          statusMsg.textContent = 'ইন্টারনেট বা Firebase URL চেক করুন।';
-        } finally {
-          sendBtn.disabled = false;
-          sendBtn.textContent = '▶ কম্পিউটারে কাজ শুরু করুন';
+        const ok = await pushRemotePayload(payload, sendBtn, '⏳ পাঠানো হচ্ছে...', '▶ কম্পিউটারে কাজ শুরু করুন');
+        if (ok) {
+          lastSentDemand = demandNo;
+          localStorage.setItem('saju_remote_last_demand', demandNo);
+          demandInput.value = '';
+          updatePreview();
+          setVoiceHint('', '');
         }
+      }
+
+      async function sendErpRefresh() {
+        const now = Date.now();
+        const payload = {
+          id: 'ref_' + now + '_' + Math.random().toString(36).slice(2, 6),
+          command: 'refresh_erp',
+          demandNo: 'Refresh',
+          items: [],
+          status: 'pending',
+          message: 'Logic ERP-এর Refresh বাটনে ক্লিক করার কমান্ড পাঠানো হয়েছে...',
+          createdAt: now,
+          updatedAt: now
+        };
+        await pushRemotePayload(payload, erpRefreshBtn, '⏳ Refresh পাঠানো হচ্ছে...', '↻ Logic Refresh বাটনে ক্লিক করুন');
       }
 
       function startFastPolling() {
@@ -645,7 +851,8 @@
         }
       });
       sendBtn.addEventListener('click', sendCommand);
-      clearBtn.addEventListener('click', () => { demandInput.value = ''; updatePreview(); demandInput.focus(); });
+      erpRefreshBtn.addEventListener('click', sendErpRefresh);
+      clearBtn.addEventListener('click', () => { demandInput.value = ''; updatePreview(); setVoiceHint('', ''); demandInput.focus(); });
       repeatBtn.addEventListener('click', () => {
         if (lastSentDemand) {
           demandInput.value = lastSentDemand;
