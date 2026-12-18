@@ -347,41 +347,6 @@
     .step.done { background: var(--primary); }
     .step.err { background: var(--err); }
 
-    /* History */
-    .history-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .h-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 12px;
-      background: #f8fafc;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      cursor: pointer;
-    }
-    .h-left strong {
-      display: block;
-      font-size: 14px;
-      color: var(--navy);
-    }
-    .h-left span {
-      display: block;
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-    .empty {
-      font-size: 12.5px;
-      color: var(--muted);
-      text-align: center;
-      padding: 10px 0;
-    }
     .spinner {
       width: 11px;
       height: 11px;
@@ -471,16 +436,6 @@
         <div class="step" id="st5" title="Completed"></div>
       </div>
     </section>
-
-    <section class="card">
-      <div class="status-head">
-        <span class="status-title">সাম্প্রতিক কমান্ড</span>
-        <button class="btn-link" id="refreshBtn">🔄 রিফ্রেশ</button>
-      </div>
-      <div class="history-list" id="historyList">
-        <div class="empty">এখনো কোনো রেকর্ড নেই।</div>
-      </div>
-    </section>
   </main>
 
   <script>
@@ -510,8 +465,6 @@
       const statusBadge = el('statusBadge');
       const statusMsg = el('statusMsg');
       const statusMeta = el('statusMeta');
-      const historyList = el('historyList');
-      const refreshBtn = el('refreshBtn');
 
       let dbUrl = (localStorage.getItem('saju_remote_db') || DEFAULT_DB).replace(/\/+$/, '');
       let pcId = sanitizePcId(localStorage.getItem('saju_remote_pc') || DEFAULT_PC);
@@ -715,39 +668,6 @@
         }
       }
 
-      async function fetchHistory() {
-        try {
-          const r = await fetch(dbUrl + '/remote_logs/' + encodeURIComponent(pcId) + '.json?t=' + Date.now(), { cache: 'no-store' });
-          if (!r.ok) return;
-          const data = (await r.json()) || {};
-          const items = Object.values(data)
-            .filter((x) => x && typeof x === 'object')
-            .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
-            .slice(0, 10);
-          if (!items.length) {
-            historyList.innerHTML = '<div class="empty">এখনো কোনো রেকর্ড নেই।</div>';
-            return;
-          }
-          historyList.innerHTML = '';
-          items.forEach((it) => {
-            const isRef = it.demandNo === 'Refresh' || it.command === 'refresh_erp';
-            const row = document.createElement('div');
-            row.className = 'h-item';
-            row.innerHTML =
-              '<div class="h-left"><strong>' + (isRef ? '↻ Logic Refresh' : ('#' + (it.demandNo || '—'))) + '</strong><span>' + (it.message || '') + ' • ' + fmtTime(it.updatedAt) + '</span></div>' +
-              '<span class="badge ' + (it.status || '') + '">' + (it.status === 'completed' ? '✔' : it.status === 'error' ? '✖' : '•') + ' ' + (it.status || '') + '</span>';
-            row.addEventListener('click', () => {
-              if (!isRef && it.demandNo) {
-                demandInput.value = it.demandNo;
-                updatePreview();
-                demandInput.focus();
-              }
-            });
-            historyList.appendChild(row);
-          });
-        } catch (e) {}
-      }
-
       function updatePreview() {
         const list = parseDemands(demandInput.value);
         if (!list.length) {
@@ -778,7 +698,6 @@
           setConn(true, 'সংযুক্ত');
           renderStatus(payload);
           startFastPolling();
-          setTimeout(fetchHistory, 1800);
           return true;
         } catch (e) {
           setConn(false, 'অফলাইন');
@@ -840,8 +759,7 @@
         if (pollTimer) clearInterval(pollTimer);
         pollTimer = setInterval(() => {
           fetchStatus();
-          fetchHistory();
-        }, 1800);
+          }, 1800);
       }
 
       demandInput.addEventListener('input', updatePreview);
@@ -861,7 +779,6 @@
           demandInput.focus();
         }
       });
-      refreshBtn.addEventListener('click', () => { fetchStatus(); fetchHistory(); });
 
       toggleSettingsBtn.addEventListener('click', () => {
         settingsBox.classList.toggle('open');
@@ -874,12 +791,10 @@
         syncInputs();
         settingsBox.classList.remove('open');
         fetchStatus();
-        fetchHistory();
       });
 
       syncInputs();
       fetchStatus();
-      fetchHistory();
       startFastPolling();
     })();
   </script>
