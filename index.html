@@ -37,7 +37,7 @@
     .topbar {
       background: linear-gradient(135deg, #0f3d3e 0%, #14305a 100%);
       color: #fff;
-      padding: 18px 16px 20px;
+      padding: 16px 14px 20px;
       box-shadow: 0 4px 16px rgba(15, 61, 62, 0.22);
       position: sticky;
       top: 0;
@@ -49,18 +49,23 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
     .brand h1 {
       margin: 0;
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 800;
       letter-spacing: 0.2px;
     }
     .brand p {
       margin: 2px 0 0;
-      font-size: 12px;
+      font-size: 11.5px;
       color: rgba(255, 255, 255, 0.8);
+    }
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
     .conn-pill {
       display: inline-flex;
@@ -68,9 +73,9 @@
       gap: 6px;
       background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(255, 255, 255, 0.22);
-      padding: 6px 10px;
+      padding: 6px 9px;
       border-radius: 999px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       white-space: nowrap;
     }
@@ -273,9 +278,7 @@
       border-top: 1px dashed var(--line);
     }
     .settings-box.open { display: block; }
-    .field {
-      margin-bottom: 10px;
-    }
+    .field { margin-bottom: 10px; }
     .field span {
       display: block;
       font-size: 12px;
@@ -347,6 +350,7 @@
     .step.done { background: var(--primary); }
     .step.err { background: var(--err); }
 
+
     .spinner {
       width: 11px;
       height: 11px;
@@ -366,9 +370,11 @@
         <h1>S@ju Remote Control</h1>
         <p>মোবাইল থেকে General Item Issue V2</p>
       </div>
-      <div class="conn-pill" id="connPill">
-        <span class="dot" id="connDot"></span>
-        <span id="connText">চেক হচ্ছে...</span>
+      <div class="top-right">
+        <div class="conn-pill" id="connPill">
+          <span class="dot" id="connDot"></span>
+          <span id="connText">চেক...</span>
+        </div>
       </div>
     </div>
   </header>
@@ -431,12 +437,13 @@
       <div class="steps">
         <div class="step" id="st1" title="Sent"></div>
         <div class="step" id="st2" title="Received"></div>
-        <div class="step" id="st3" title="Opening Issue V2"></div>
+        <div class="step" id="st3" title="Opening Panel"></div>
         <div class="step" id="st4" title="Running"></div>
         <div class="step" id="st5" title="Completed"></div>
       </div>
     </section>
   </main>
+
 
   <script>
     (function () {
@@ -483,7 +490,6 @@
           .filter(Boolean);
       }
 
-      // Convert spoken English digits/words into clean requisition number(s)
       function parseSpokenEnglishNumber(transcript) {
         let t = ' ' + String(transcript || '').toLowerCase() + ' ';
         t = t.replace(/\b(comma|and|next|slash)\b/g, ' , ');
@@ -498,7 +504,6 @@
              .replace(/\beight\b/g, '8')
              .replace(/\bnine\b/g, '9');
         t = t.replace(/\bdouble\s+(\d)/g, '$1$1').replace(/\btriple\s+(\d)/g, '$1$1$1');
-        // Keep only digits and commas, collapsing spaces within each number
         const parts = t.split(',').map((p) => p.replace(/[^0-9]/g, '')).filter(Boolean);
         return parts.join(' ');
       }
@@ -587,6 +592,7 @@
         }
       });
 
+
       function fmtTime(ts) {
         if (!ts) return '';
         try {
@@ -642,9 +648,8 @@
         badgeLabel(st);
         updateProgress(st);
         statusMsg.textContent = cmd.message || ('ডিমান্ড #' + (cmd.demandNo || ''));
-        statusMeta.textContent =
-          (cmd.demandNo ? (cmd.demandNo === 'Refresh' ? 'কমান্ড: Logic Refresh • ' : 'ডিমান্ড: #' + cmd.demandNo + ' • ') : '') +
-          (cmd.updatedAt ? 'আপডেট: ' + fmtTime(cmd.updatedAt) : '');
+        const labelPrefix = cmd.demandNo ? (cmd.demandNo === 'Refresh' ? 'কমান্ড: Logic Refresh • ' : 'ডিমান্ড: #' + cmd.demandNo + ' • ') : '';
+        statusMeta.textContent = labelPrefix + (cmd.updatedAt ? 'আপডেট: ' + fmtTime(cmd.updatedAt) : '');
       }
 
       function syncInputs() {
@@ -657,7 +662,7 @@
         try {
           const r = await fetch(dbUrl + '/remote_commands/' + encodeURIComponent(pcId) + '.json?t=' + Date.now(), { cache: 'no-store' });
           if (!r.ok) {
-            setConn(false, 'Firebase ত্রুটি (' + r.status + ')');
+            setConn(false, 'ত্রুটি (' + r.status + ')');
             return;
           }
           setConn(true, 'সংযুক্ত');
@@ -680,8 +685,10 @@
       }
 
       async function pushRemotePayload(payload, busyBtn, busyText, idleText) {
-        busyBtn.disabled = true;
-        busyBtn.textContent = busyText;
+        if (busyBtn) {
+          busyBtn.disabled = true;
+          busyBtn.textContent = busyText;
+        }
         try {
           const r = await fetch(dbUrl + '/remote_commands/' + encodeURIComponent(pcId) + '.json', {
             method: 'PUT',
@@ -706,8 +713,10 @@
           statusMsg.textContent = 'ইন্টারনেট বা Firebase URL চেক করুন।';
           return false;
         } finally {
-          busyBtn.disabled = false;
-          busyBtn.textContent = idleText;
+          if (busyBtn) {
+            busyBtn.disabled = false;
+            busyBtn.textContent = idleText;
+          }
         }
       }
 
@@ -757,9 +766,7 @@
 
       function startFastPolling() {
         if (pollTimer) clearInterval(pollTimer);
-        pollTimer = setInterval(() => {
-          fetchStatus();
-          }, 1800);
+        pollTimer = setInterval(fetchStatus, 1800);
       }
 
       demandInput.addEventListener('input', updatePreview);
