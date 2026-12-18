@@ -32,7 +32,7 @@
       background: var(--bg);
       color: var(--ink);
       min-height: 100vh;
-      padding-bottom: 32px;
+      padding-bottom: 36px;
     }
     .topbar {
       background: linear-gradient(135deg, #0f3d3e 0%, #14305a 100%);
@@ -51,40 +51,21 @@
       align-items: center;
       gap: 8px;
     }
-    .brand h1 {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: 0.2px;
-    }
-    .brand p {
-      margin: 2px 0 0;
-      font-size: 11.5px;
-      color: rgba(255, 255, 255, 0.8);
-    }
-    .top-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: 0.2px; }
+    .brand p { margin: 2px 0 0; font-size: 11.5px; color: rgba(255, 255, 255, 0.8); }
     .conn-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(255, 255, 255, 0.22);
-      padding: 6px 9px;
+      padding: 6px 10px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 600;
       white-space: nowrap;
     }
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #94a3b8;
-    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
     .dot.ok { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
     .dot.err { background: #f87171; }
     .container {
@@ -98,7 +79,7 @@
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 15px;
       margin-bottom: 12px;
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
@@ -137,16 +118,8 @@
       gap: 8px;
       margin-bottom: 6px;
     }
-    label.input-label {
-      display: block;
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--ink);
-      margin: 0;
-    }
-    .input-wrap {
-      position: relative;
-    }
+    label.input-label { display: block; font-size: 13.5px; font-weight: 700; color: var(--ink); margin: 0; }
+    .input-wrap { position: relative; }
     textarea.demand-input {
       width: 100%;
       border: 2px solid #cbd5e1;
@@ -162,10 +135,7 @@
       letter-spacing: 0.4px;
       transition: border-color 0.15s, background 0.15s;
     }
-    textarea.demand-input:focus {
-      border-color: var(--primary);
-      background: #fff;
-    }
+    textarea.demand-input:focus { border-color: var(--primary); background: #fff; }
     .mic-btn {
       position: absolute;
       right: 9px;
@@ -196,28 +166,11 @@
       70% { box-shadow: 0 0 0 11px rgba(220, 38, 38, 0); }
       100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
     }
-    .voice-hint {
-      min-height: 17px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #0369a1;
-      margin-top: 5px;
-    }
+    .voice-hint { min-height: 17px; font-size: 11.5px; font-weight: 700; color: #0369a1; margin-top: 5px; }
     .voice-hint.err { color: var(--err); }
     .voice-hint.rec { color: #dc2626; }
-    .preview-line {
-      min-height: 18px;
-      margin-top: 4px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--primary);
-    }
-    .hint {
-      font-size: 11.5px;
-      color: var(--muted);
-      margin: 4px 0 12px;
-      line-height: 1.45;
-    }
+    .preview-line { min-height: 18px; margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--primary); }
+    .hint { font-size: 11.5px; color: var(--muted); margin: 4px 0 12px; line-height: 1.45; }
     .btn-primary {
       width: 100%;
       border: none;
@@ -226,10 +179,9 @@
       color: #fff;
       font-size: 16px;
       font-weight: 800;
-      padding: 15px 16px;
+      padding: 14px 16px;
       cursor: pointer;
       box-shadow: 0 4px 14px rgba(15, 118, 110, 0.28);
-      transition: transform 0.08s, opacity 0.15s;
     }
     .btn-primary:active { transform: scale(0.98); }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
@@ -240,24 +192,18 @@
       border-radius: 12px;
       background: #fffbeb;
       color: #b45309;
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 800;
-      padding: 12px 14px;
+      padding: 11px 14px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 7px;
-      transition: transform 0.08s, background 0.15s;
     }
     .btn-erp-refresh:active { transform: scale(0.98); background: #fef3c7; }
-    .btn-erp-refresh:disabled { opacity: 0.6; cursor: not-allowed; }
-    .row-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
-    }
+    .btn-erp-refresh:disabled { opacity: 0.6; }
+    .row-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
     .btn-sec {
       border: 1px solid var(--line);
       background: #f8fafc;
@@ -271,44 +217,15 @@
     .btn-sec:active { background: #e2e8f0; }
 
     /* Settings */
-    .settings-box {
-      display: none;
-      margin-top: 10px;
-      padding-top: 12px;
-      border-top: 1px dashed var(--line);
-    }
+    .settings-box { display: none; margin-top: 10px; padding-top: 12px; border-top: 1px dashed var(--line); }
     .settings-box.open { display: block; }
     .field { margin-bottom: 10px; }
-    .field span {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-    .field input {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 13.5px;
-      font-family: inherit;
-    }
+    .field span { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .field input { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13.5px; font-family: inherit; }
 
     /* Status Card */
-    .status-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-    .status-title {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
+    .status-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .status-title { font-size: 12.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
     .badge {
       display: inline-flex;
       align-items: center;
@@ -324,32 +241,104 @@
     .badge.waiting_save { background: var(--warn-bg); color: var(--warn); }
     .badge.completed { background: var(--ok-bg); color: var(--ok); }
     .badge.error { background: var(--err-bg); color: var(--err); }
-    .status-msg {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--ink);
-      line-height: 1.45;
-      margin: 2px 0 6px;
-    }
-    .status-meta {
-      font-size: 11.5px;
-      color: var(--muted);
-    }
-    .steps {
-      display: flex;
-      gap: 6px;
-      margin-top: 10px;
-    }
-    .step {
-      flex: 1;
-      height: 6px;
-      border-radius: 999px;
-      background: #e2e8f0;
-      transition: background 0.25s;
-    }
+    .status-msg { font-size: 13.5px; font-weight: 700; color: var(--ink); line-height: 1.45; margin: 2px 0 6px; }
+    .status-meta { font-size: 11.5px; color: var(--muted); }
+    .steps { display: flex; gap: 6px; margin-top: 10px; }
+    .step { flex: 1; height: 6px; border-radius: 999px; background: #e2e8f0; transition: background 0.25s; }
     .step.done { background: var(--primary); }
     .step.err { background: var(--err); }
 
+    /* Live Preview Items Card */
+    .preview-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin: -2px 0 10px;
+      line-height: 1.4;
+    }
+    .item-list { display: flex; flex-direction: column; gap: 10px; }
+    .item-row {
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+    .item-row.over-stock { border-color: #f87171; background: #fef2f2; }
+    .item-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.35;
+      margin-bottom: 8px;
+    }
+    .item-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .stat-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .stat-pill.stock-ok { background: var(--ok-bg); color: var(--ok); }
+    .stat-pill.stock-low { background: var(--err-bg); color: var(--err); }
+    .qty-edit-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .qty-label { font-size: 12px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+    .qty-input {
+      flex: 1;
+      min-width: 80px;
+      border: 2px solid var(--primary);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--navy);
+      background: #fff;
+      text-align: center;
+      outline: none;
+    }
+    .qty-input.warn { border-color: #dc2626; color: #b91c1c; }
+    .cap-btn {
+      border: 1px solid #0284c7;
+      background: #e0f2fe;
+      color: #0369a1;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-save-erp {
+      width: 100%;
+      margin-top: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #15803d 0%, #16a34a 100%);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 14px 16px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(21, 128, 61, 0.28);
+    }
+    .btn-save-erp:active { transform: scale(0.98); }
+    .btn-save-erp:disabled { opacity: 0.6; cursor: not-allowed; }
+    .empty-items {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      padding: 8px 0 4px;
+    }
 
     .spinner {
       width: 11px;
@@ -370,11 +359,9 @@
         <h1>S@ju Remote Control</h1>
         <p>মোবাইল থেকে General Item Issue V2</p>
       </div>
-      <div class="top-right">
-        <div class="conn-pill" id="connPill">
-          <span class="dot" id="connDot"></span>
-          <span id="connText">চেক...</span>
-        </div>
+      <div class="conn-pill" id="connPill">
+        <span class="dot" id="connDot"></span>
+        <span id="connText">চেক হচ্ছে...</span>
       </div>
     </div>
   </header>
@@ -427,6 +414,18 @@
       </div>
     </section>
 
+    <section class="card" id="itemsCard">
+      <div class="status-head">
+        <span class="status-title">📦 লোড হওয়া আইটেম (Save-এর আগে)</span>
+        <button class="btn-link" id="fetchPreviewBtn" type="button">↻ PC থেকে আনুন</button>
+      </div>
+      <div class="preview-meta" id="previewMeta">পিসিতে ডিমান্ড লোড হলে আইটেমগুলো এখানে অটো চলে আসবে।</div>
+      <div class="item-list" id="itemList">
+        <div class="empty-items">এখনো কোনো আইটেম লোড হয়নি।</div>
+      </div>
+      <button class="btn-save-erp" id="saveErpBtn" type="button" style="display:none;">💾 Save (PC-তে সেভ করুন)</button>
+    </section>
+
     <section class="card">
       <div class="status-head">
         <span class="status-title">লাইভ স্ট্যাটাস (PC)</span>
@@ -437,13 +436,12 @@
       <div class="steps">
         <div class="step" id="st1" title="Sent"></div>
         <div class="step" id="st2" title="Received"></div>
-        <div class="step" id="st3" title="Opening Panel"></div>
+        <div class="step" id="st3" title="Opening Issue V2"></div>
         <div class="step" id="st4" title="Running"></div>
         <div class="step" id="st5" title="Completed"></div>
       </div>
     </section>
   </main>
-
 
   <script>
     (function () {
@@ -472,11 +470,20 @@
       const statusBadge = el('statusBadge');
       const statusMsg = el('statusMsg');
       const statusMeta = el('statusMeta');
+      const fetchPreviewBtn = el('fetchPreviewBtn');
+      const previewMeta = el('previewMeta');
+      const itemList = el('itemList');
+      const saveErpBtn = el('saveErpBtn');
 
       let dbUrl = (localStorage.getItem('saju_remote_db') || DEFAULT_DB).replace(/\/+$/, '');
       let pcId = sanitizePcId(localStorage.getItem('saju_remote_pc') || DEFAULT_PC);
       let lastSentDemand = localStorage.getItem('saju_remote_last_demand') || '';
       let pollTimer = null;
+
+      let currentPreview = null;
+      let lastPreviewUpdatedAt = 0;
+      let isEditingQty = false;
+      let editedQtyMap = {};
 
       function sanitizePcId(raw) {
         const s = String(raw || DEFAULT_PC).trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '');
@@ -540,9 +547,7 @@
             if (event.results[i].isFinal) finalTxt += tr + ' ';
             else interim += tr;
           }
-          if (interim) {
-            setVoiceHint('শোনা হচ্ছে: "' + interim.trim() + '"', 'rec');
-          }
+          if (interim) setVoiceHint('শোনা হচ্ছে: "' + interim.trim() + '"', 'rec');
           if (finalTxt.trim()) {
             const cleaned = parseSpokenEnglishNumber(finalTxt);
             if (cleaned) {
@@ -581,25 +586,15 @@
           setVoiceHint('⚠ এই ব্রাউজার বা লোকাল ফাইলে ভয়েস সাপোর্ট নেই। Chrome-এ ওপেন করুন।', 'err');
           return;
         }
-        if (isListening) {
-          try { recognition.stop(); } catch (e) {}
-          return;
-        }
-        try {
-          recognition.start();
-        } catch (e) {
-          setVoiceHint('⚠ ভয়েস চালু করা যায়নি: ' + e.message, 'err');
-        }
+        if (isListening) { try { recognition.stop(); } catch (e) {} return; }
+        try { recognition.start(); } catch (e) { setVoiceHint('⚠ ভয়েস চালু করা যায়নি: ' + e.message, 'err'); }
       });
-
 
       function fmtTime(ts) {
         if (!ts) return '';
         try {
           return new Date(Number(ts)).toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        } catch (e) {
-          return new Date(Number(ts)).toLocaleTimeString();
-        }
+        } catch (e) { return new Date(Number(ts)).toLocaleTimeString(); }
       }
 
       function setConn(ok, text) {
@@ -648,8 +643,166 @@
         badgeLabel(st);
         updateProgress(st);
         statusMsg.textContent = cmd.message || ('ডিমান্ড #' + (cmd.demandNo || ''));
-        const labelPrefix = cmd.demandNo ? (cmd.demandNo === 'Refresh' ? 'কমান্ড: Logic Refresh • ' : 'ডিমান্ড: #' + cmd.demandNo + ' • ') : '';
+        const labelPrefix = cmd.demandNo
+          ? (cmd.demandNo === 'Refresh' ? 'কমান্ড: Logic Refresh • ' : (cmd.command === 'apply_and_save' ? 'কমান্ড: Save • ' : 'ডিমান্ড: #' + cmd.demandNo + ' • '))
+          : '';
         statusMeta.textContent = labelPrefix + (cmd.updatedAt ? 'আপডেট: ' + fmtTime(cmd.updatedAt) : '');
+      }
+
+      // ---------- Live Preview Items ----------
+      function renderPreviewItems(data) {
+        const items = (data && Array.isArray(data.items)) ? data.items : [];
+        if (!items.length) {
+          currentPreview = null;
+          editedQtyMap = {};
+          previewMeta.textContent = 'পিসিতে ডিমান্ড লোড হলে আইটেমগুলো এখানে অটো চলে আসবে।';
+          itemList.innerHTML = '<div class="empty-items">এখনো কোনো আইটেম লোড হয়নি।</div>';
+          saveErpBtn.style.display = 'none';
+          return;
+        }
+        currentPreview = data;
+        const metaParts = [];
+        if (data.demandNo) metaParts.push('ডিমান্ড: #' + data.demandNo);
+        if (data.department) metaParts.push('Dept: ' + data.department);
+        metaParts.push('মোট আইটেম: ' + items.length);
+        previewMeta.textContent = metaParts.join(' • ');
+
+        itemList.innerHTML = '';
+        items.forEach((it, idx) => {
+          const key = it.inputId || ('row_' + it.rowIndex);
+          const qtyVal = (editedQtyMap[key] !== undefined) ? editedQtyMap[key] : it.issueQty;
+          const stockNum = Number(it.currentStock) || 0;
+          const qtyNum = Number(qtyVal) || 0;
+          const isOver = qtyNum > stockNum;
+
+          const row = document.createElement('div');
+          row.className = 'item-row' + (isOver ? ' over-stock' : '');
+
+          const nameEl = document.createElement('div');
+          nameEl.className = 'item-name';
+          nameEl.textContent = (idx + 1) + '. ' + (it.itemName || 'Item') + (it.uom ? (' (' + it.uom + ')') : '');
+
+          const stats = document.createElement('div');
+          stats.className = 'item-stats';
+          stats.innerHTML =
+            '<span class="stat-pill">Req Qty: ' + (it.reqQty ?? 0) + '</span>' +
+            '<span class="stat-pill ' + (stockNum <= 0 || isOver ? 'stock-low' : 'stock-ok') + '">Stock: ' + stockNum + '</span>';
+
+          const editRow = document.createElement('div');
+          editRow.className = 'qty-edit-row';
+          const lbl = document.createElement('span');
+          lbl.className = 'qty-label';
+          lbl.textContent = 'Issue Qty:';
+
+          const inp = document.createElement('input');
+          inp.type = 'number';
+          inp.inputMode = 'decimal';
+          inp.min = '0';
+          inp.step = 'any';
+          inp.className = 'qty-input' + (isOver ? ' warn' : '');
+          inp.value = qtyVal;
+          inp.addEventListener('focus', () => {
+            isEditingQty = true;
+            try { inp.select(); } catch (e) {}
+          });
+          inp.addEventListener('input', () => {
+            editedQtyMap[key] = inp.value;
+            const cur = Number(inp.value) || 0;
+            const over = cur > stockNum;
+            row.className = 'item-row' + (over ? ' over-stock' : '');
+            inp.className = 'qty-input' + (over ? ' warn' : '');
+          });
+          inp.addEventListener('blur', () => {
+            setTimeout(() => { isEditingQty = false; }, 120);
+          });
+
+          editRow.appendChild(lbl);
+          editRow.appendChild(inp);
+
+          if (stockNum < qtyNum) {
+            const cap = document.createElement('button');
+            cap.type = 'button';
+            cap.className = 'cap-btn';
+            cap.textContent = '= ' + stockNum;
+            cap.title = 'Stock অনুযায়ী কমান';
+            cap.addEventListener('click', () => {
+              const target = stockNum > 0 ? stockNum : 0;
+              inp.value = target;
+              editedQtyMap[key] = String(target);
+              row.className = 'item-row';
+              inp.className = 'qty-input';
+            });
+            editRow.appendChild(cap);
+          }
+
+          row.appendChild(nameEl);
+          row.appendChild(stats);
+          row.appendChild(editRow);
+          itemList.appendChild(row);
+        });
+
+        saveErpBtn.style.display = 'block';
+      }
+
+      async function fetchPreview() {
+        if (isEditingQty) return;
+        try {
+          const r = await fetch(dbUrl + '/remote_preview/' + encodeURIComponent(pcId) + '.json?t=' + Date.now(), { cache: 'no-store' });
+          if (!r.ok) return;
+          const data = await r.json();
+          const upd = (data && data.updatedAt) ? Number(data.updatedAt) : 0;
+          if (upd !== lastPreviewUpdatedAt) {
+            lastPreviewUpdatedAt = upd;
+            editedQtyMap = {};
+            renderPreviewItems(data);
+          }
+        } catch (e) {}
+      }
+
+      async function requestPcPreview() {
+        const now = Date.now();
+        const payload = {
+          id: 'prv_' + now + '_' + Math.random().toString(36).slice(2, 6),
+          command: 'fetch_preview',
+          demandNo: 'Preview',
+          items: [],
+          status: 'pending',
+          message: 'পিসি থেকে আইটেম লিস্ট আনা হচ্ছে...',
+          createdAt: now,
+          updatedAt: now
+        };
+        await pushRemotePayload(payload, fetchPreviewBtn, '⏳ আনা হচ্ছে...', '↻ PC থেকে আনুন');
+      }
+
+      async function saveEditedItemsToErp() {
+        if (!currentPreview || !Array.isArray(currentPreview.items) || !currentPreview.items.length) return;
+        const updates = currentPreview.items.map((it) => {
+          const key = it.inputId || ('row_' + it.rowIndex);
+          const rawVal = (editedQtyMap[key] !== undefined) ? editedQtyMap[key] : it.issueQty;
+          const numVal = (rawVal === '' || rawVal == null) ? 0 : (parseFloat(rawVal) || 0);
+          return {
+            rowIndex: it.rowIndex,
+            inputId: it.inputId || '',
+            itemName: it.itemName || '',
+            issueQty: numVal
+          };
+        });
+
+        const now = Date.now();
+        const payload = {
+          id: 'sav_' + now + '_' + Math.random().toString(36).slice(2, 6),
+          command: 'apply_and_save',
+          demandNo: currentPreview.demandNo || 'Save',
+          updates: updates,
+          status: 'pending',
+          message: 'মোবাইলের কোয়ান্টিটি PC-তে পাঠিয়ে Save করা হচ্ছে...',
+          createdAt: now,
+          updatedAt: now
+        };
+        const ok = await pushRemotePayload(payload, saveErpBtn, '⏳ PC-তে Save হচ্ছে...', '💾 Save (PC-তে সেভ করুন)');
+        if (ok) {
+          isEditingQty = false;
+        }
       }
 
       function syncInputs() {
@@ -661,10 +814,7 @@
       async function fetchStatus() {
         try {
           const r = await fetch(dbUrl + '/remote_commands/' + encodeURIComponent(pcId) + '.json?t=' + Date.now(), { cache: 'no-store' });
-          if (!r.ok) {
-            setConn(false, 'ত্রুটি (' + r.status + ')');
-            return;
-          }
+          if (!r.ok) { setConn(false, 'ত্রুটি (' + r.status + ')'); return; }
           setConn(true, 'সংযুক্ত');
           const data = await r.json();
           renderStatus(data);
@@ -675,13 +825,9 @@
 
       function updatePreview() {
         const list = parseDemands(demandInput.value);
-        if (!list.length) {
-          previewLine.textContent = '';
-        } else if (list.length === 1) {
-          previewLine.textContent = '1টি ডিমান্ড প্রস্তুত: #' + list[0];
-        } else {
-          previewLine.textContent = '⚡ ' + list.length + 'টি ডিমান্ড সিরিয়াল কিউ: ' + list.join(' → ');
-        }
+        if (!list.length) previewLine.textContent = '';
+        else if (list.length === 1) previewLine.textContent = '1টি ডিমান্ড প্রস্তুত: #' + list[0];
+        else previewLine.textContent = '⚡ ' + list.length + 'টি ডিমান্ড সিরিয়াল কিউ: ' + list.join(' → ');
       }
 
       async function pushRemotePayload(payload, busyBtn, busyText, idleText) {
@@ -766,7 +912,10 @@
 
       function startFastPolling() {
         if (pollTimer) clearInterval(pollTimer);
-        pollTimer = setInterval(fetchStatus, 1800);
+        pollTimer = setInterval(() => {
+          fetchStatus();
+          fetchPreview();
+        }, 1800);
       }
 
       demandInput.addEventListener('input', updatePreview);
@@ -778,6 +927,8 @@
       });
       sendBtn.addEventListener('click', sendCommand);
       erpRefreshBtn.addEventListener('click', sendErpRefresh);
+      fetchPreviewBtn.addEventListener('click', requestPcPreview);
+      saveErpBtn.addEventListener('click', saveEditedItemsToErp);
       clearBtn.addEventListener('click', () => { demandInput.value = ''; updatePreview(); setVoiceHint('', ''); demandInput.focus(); });
       repeatBtn.addEventListener('click', () => {
         if (lastSentDemand) {
@@ -787,21 +938,22 @@
         }
       });
 
-      toggleSettingsBtn.addEventListener('click', () => {
-        settingsBox.classList.toggle('open');
-      });
+      toggleSettingsBtn.addEventListener('click', () => settingsBox.classList.toggle('open'));
       saveSettingsBtn.addEventListener('click', () => {
         pcId = sanitizePcId(pcIdInput.value);
         dbUrl = (dbUrlInput.value.trim() || DEFAULT_DB).replace(/\/+$/, '');
         localStorage.setItem('saju_remote_pc', pcId);
         localStorage.setItem('saju_remote_db', dbUrl);
+        lastPreviewUpdatedAt = 0;
         syncInputs();
         settingsBox.classList.remove('open');
         fetchStatus();
+        fetchPreview();
       });
 
       syncInputs();
       fetchStatus();
+      fetchPreview();
       startFastPolling();
     })();
   </script>
