@@ -432,7 +432,7 @@
       <div class="voice-hint" id="voiceHint"></div>
       <div class="preview-line" id="previewLine"></div>
       <p class="hint">
-        মাইক বাটনে চাপ দিয়ে ইংলিশে নাম্বার বলুন (যেমন: <em>"68412"</em> বা <em>"68412 comma 68415"</em>), অথবা সরাসরি লিখে <strong>শুরু করুন</strong> চাপুন।
+        মাইক বাটনে প্রতিবার চাপ দিয়ে নাম্বার বললে আগেরটার পর <strong>স্পেস দিয়ে</strong> নতুন নাম্বার যুক্ত হবে (যেমন: <em>68412 68415</em>)।
       </p>
 
       <button class="btn-primary" id="sendBtn">▶ কম্পিউটারে কাজ শুরু করুন</button>
@@ -547,7 +547,7 @@
         t = t.replace(/\bdouble\s+(\d)/g, '$1$1').replace(/\btriple\s+(\d)/g, '$1$1$1');
         // Keep only digits and commas, collapsing spaces within each number
         const parts = t.split(',').map((p) => p.replace(/[^0-9]/g, '')).filter(Boolean);
-        return parts.join(', ');
+        return parts.join(' ');
       }
 
       // ---------- Voice Input (Web Speech API - en-US) ----------
@@ -588,9 +588,10 @@
           if (finalTxt.trim()) {
             const cleaned = parseSpokenEnglishNumber(finalTxt);
             if (cleaned) {
-              demandInput.value = cleaned;
+              const existing = demandInput.value.trim();
+              demandInput.value = existing ? (existing + ' ' + cleaned) : cleaned;
               updatePreview();
-              setVoiceHint('✔ নেওয়া হয়েছে: ' + cleaned, '');
+              setVoiceHint('✔ যোগ করা হয়েছে: ' + cleaned, '');
             } else {
               setVoiceHint('⚠ নাম্বার বোঝা যায়নি ("' + finalTxt.trim() + '")। আবার বলুন।', 'err');
             }
