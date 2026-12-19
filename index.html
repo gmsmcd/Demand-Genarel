@@ -340,6 +340,155 @@
       padding: 8px 0 4px;
     }
 
+
+    /* Main Top Mode Nav */
+    .mode-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #fff;
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      margin-bottom: 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 10px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .mode-btn.active {
+      background: linear-gradient(135deg, #0f3d3e 0%, #14305a 100%);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(15, 61, 62, 0.22);
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Remote Print Tab */
+    .prt-subtabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .prt-sub {
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 8px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .prt-sub.active {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+    .prt-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .prt-chk-all {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--navy);
+      cursor: pointer;
+    }
+    .prt-chk-all input { width: 16px; height: 16px; accent-color: var(--primary); margin: 0; }
+    .prt-sel {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      background: #fff;
+      font-family: inherit;
+      max-width: 180px;
+    }
+    .prt-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .prt-item {
+      border: 1.5px solid var(--line);
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.12s, background 0.12s;
+    }
+    .prt-item.selected {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+    .prt-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: #16a34a;
+      flex-shrink: 0;
+    }
+    .prt-body { flex: 1; min-width: 0; }
+    .prt-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .prt-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+    .prt-items-mini {
+      margin-top: 5px;
+      font-size: 11px;
+      color: #334155;
+      background: rgba(255,255,255,0.75);
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      padding: 4px 7px;
+      line-height: 1.4;
+    }
+    .prt-status {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--info-bg);
+      color: var(--info);
+      border: 1px solid #bae6fd;
+      display: none;
+    }
+    .prt-status.ok { background: var(--ok-bg); color: var(--ok); border-color: #86efac; display: block; }
+    .prt-status.err { background: var(--err-bg); color: var(--err); border-color: #fca5a5; display: block; }
+    .prt-status.pending { display: block; }
+
     .spinner {
       width: 11px;
       height: 11px;
@@ -367,6 +516,11 @@
   </header>
 
   <main class="container">
+    <nav class="mode-nav" role="tablist">
+      <button type="button" class="mode-btn active" id="modeIssueBtn">⚡ Issue V2</button>
+      <button type="button" class="mode-btn" id="modePrintBtn">🖨 ডিমান্ড প্রিন্ট</button>
+    </nav>
+    <div id="issuePane" class="tab-pane active">
     <section class="card">
       <div class="pc-bar">
         <div class="pc-chip">💻 Target PC: <span id="pcIdLabel">pc_1</span></div>
@@ -441,6 +595,35 @@
         <div class="step" id="st5" title="Completed"></div>
       </div>
     </section>
+    </div>
+
+    <div id="printPane" class="tab-pane">
+      <section class="card">
+        <div class="pc-bar" style="margin-bottom:10px;">
+          <div class="pc-chip">📡 Print PC: <span id="prtPcIdLabel">pc_1</span></div>
+          <button type="button" class="btn-link" id="prtRefreshBtn">🔄 রিফ্রেশ</button>
+        </div>
+
+        <div class="prt-subtabs">
+          <button type="button" class="prt-sub active" id="prtSubActive">📋 নতুন স্লিপ (<span id="prtActiveCnt">0</span>)</button>
+          <button type="button" class="prt-sub" id="prtSubPrinted">✅ প্রিন্ট হওয়া (<span id="prtPrintedCnt">0</span>)</button>
+        </div>
+
+        <div class="prt-controls">
+          <label class="prt-chk-all"><input type="checkbox" id="prtChkAll"> সব সিলেক্ট (<span id="prtSelCnt">0</span>)</label>
+          <select id="prtIssuerSel" class="prt-sel" title="Issued By ফিল্টার">
+            <option value="">সবাই (All)</option>
+          </select>
+        </div>
+
+        <div class="prt-list" id="prtList">
+          <div class="empty-items">প্রিন্ট লিস্ট লোড হচ্ছে...</div>
+        </div>
+
+        <button type="button" class="btn-save-erp" id="prtSendBtn" style="margin-top:4px;">🖨 PC-তে প্রিন্ট করুন</button>
+        <div class="prt-status" id="prtStatusBox"></div>
+      </section>
+    </div>
   </main>
 
   <script>
@@ -946,15 +1129,250 @@
         localStorage.setItem('saju_remote_db', dbUrl);
         lastPreviewUpdatedAt = 0;
         syncInputs();
+        syncPrintPcLabel();
         settingsBox.classList.remove('open');
+        if (activeMode === 'print') { fetchPrintQueue(); fetchRemotePrintStatus(); }
         fetchStatus();
         fetchPreview();
       });
 
+
+      // ---------- Mode Switch & Remote Print Tab ----------
+      const modeIssueBtn = el('modeIssueBtn');
+      const modePrintBtn = el('modePrintBtn');
+      const issuePane = el('issuePane');
+      const printPane = el('printPane');
+      const prtPcIdLabel = el('prtPcIdLabel');
+      const prtRefreshBtn = el('prtRefreshBtn');
+      const prtSubActive = el('prtSubActive');
+      const prtSubPrinted = el('prtSubPrinted');
+      const prtActiveCnt = el('prtActiveCnt');
+      const prtPrintedCnt = el('prtPrintedCnt');
+      const prtChkAll = el('prtChkAll');
+      const prtSelCnt = el('prtSelCnt');
+      const prtIssuerSel = el('prtIssuerSel');
+      const prtList = el('prtList');
+      const prtSendBtn = el('prtSendBtn');
+      const prtStatusBox = el('prtStatusBox');
+
+      let activeMode = 'issue';
+      let prtTab = 'active';
+      let prtAllSlips = [];
+      let prtFiltered = [];
+      const prtSelectedIds = new Set();
+      let prtIssuerFilter = localStorage.getItem('saju_remote_print_issuer') || '';
+
+      function syncPrintPcLabel() {
+        if (prtPcIdLabel) prtPcIdLabel.textContent = pcId;
+      }
+
+      function setMode(mode) {
+        activeMode = mode;
+        modeIssueBtn.classList.toggle('active', mode === 'issue');
+        modePrintBtn.classList.toggle('active', mode === 'print');
+        issuePane.classList.toggle('active', mode === 'issue');
+        printPane.classList.toggle('active', mode === 'print');
+        if (mode === 'print') {
+          syncPrintPcLabel();
+          fetchPrintQueue();
+          fetchRemotePrintStatus();
+        }
+      }
+
+      modeIssueBtn.addEventListener('click', () => setMode('issue'));
+      modePrintBtn.addEventListener('click', () => setMode('print'));
+
+      function escHtml(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      function setPrtStatus(text, cls) {
+        if (!text) {
+          prtStatusBox.className = 'prt-status';
+          prtStatusBox.textContent = '';
+          return;
+        }
+        prtStatusBox.className = 'prt-status ' + (cls || 'pending');
+        prtStatusBox.textContent = text;
+      }
+
+      function updatePrtCounters() {
+        const selVisible = prtFiltered.filter((d) => prtSelectedIds.has(d.id)).length;
+        prtSelCnt.textContent = selVisible;
+        prtChkAll.checked = prtFiltered.length > 0 && selVisible === prtFiltered.length;
+        prtChkAll.indeterminate = selVisible > 0 && selVisible < prtFiltered.length;
+        prtSendBtn.textContent = selVisible > 0
+          ? ('🖨 PC-তে প্রিন্ট করুন (' + selVisible + 'টি)')
+          : '🖨 PC-তে প্রিন্ট করুন';
+      }
+
+      function renderPrintList() {
+        const byIssuer = prtIssuerFilter
+          ? prtAllSlips.filter((d) => String(d.issuedBy || '').trim() === prtIssuerFilter)
+          : prtAllSlips.slice();
+        const activeSlips = byIssuer.filter((d) => !d.printed);
+        const printedSlips = byIssuer.filter((d) => Boolean(d.printed));
+        prtActiveCnt.textContent = activeSlips.length;
+        prtPrintedCnt.textContent = printedSlips.length;
+        prtFiltered = prtTab === 'active' ? activeSlips : printedSlips;
+
+        // Clean stale selections
+        const validSet = new Set(prtAllSlips.map((d) => d.id));
+        Array.from(prtSelectedIds).forEach((id) => { if (!validSet.has(id)) prtSelectedIds.delete(id); });
+
+        updatePrtCounters();
+
+        if (!prtFiltered.length) {
+          prtList.innerHTML = '<div class="empty-items">' + (prtTab === 'active' ? 'নতুন কোনো ডিমান্ড জমা নেই।' : 'প্রিন্ট হওয়া কোনো ডিমান্ড নেই।') + '</div>';
+          return;
+        }
+
+        prtList.innerHTML = '';
+        prtFiltered.forEach((d, idx) => {
+          const isSel = prtSelectedIds.has(d.id);
+          const items = Array.isArray(d.items) ? d.items : [];
+          const mini = items.slice(0, 3).map((it) => escHtml(it.itemName || '') + ' <strong>(' + escHtml(it.issueQty) + ')</strong>').join(' · ')
+            + (items.length > 3 ? (' · +' + (items.length - 3) + ' আরো') : '');
+
+          const card = document.createElement('label');
+          card.className = 'prt-item' + (isSel ? ' selected' : '');
+          card.innerHTML =
+            '<input type="checkbox" ' + (isSel ? 'checked' : '') + '>' +
+            '<div class="prt-body">' +
+              '<div class="prt-title"><span>#' + (idx + 1) + ' Demand: ' + escHtml(d.demandNo || 'N/A') + '</span>' +
+              '<span style="font-size:11px;color:#0f766e;">' + items.length + ' আইটেম</span></div>' +
+              '<div class="prt-meta">' +
+                (d.issueId ? ('ID: ' + escHtml(d.issueId) + ' • ') : '') +
+                escHtml(d.department || '—') +
+                (d.issuedBy ? (' • By: ' + escHtml(d.issuedBy)) : '') +
+              '</div>' +
+              (mini ? ('<div class="prt-items-mini">' + mini + '</div>') : '') +
+            '</div>';
+
+          const cb = card.querySelector('input[type="checkbox"]');
+          cb.addEventListener('change', () => {
+            if (cb.checked) prtSelectedIds.add(d.id);
+            else prtSelectedIds.delete(d.id);
+            card.classList.toggle('selected', cb.checked);
+            updatePrtCounters();
+          });
+          prtList.appendChild(card);
+        });
+      }
+
+      function updatePrtIssuerOptions() {
+        const names = Array.from(new Set(prtAllSlips.map((d) => String(d.issuedBy || '').trim()).filter(Boolean))).sort();
+        prtIssuerSel.innerHTML = '<option value="">সবাই (All)</option>' +
+          names.map((n) => '<option value="' + escHtml(n) + '"' + (n === prtIssuerFilter ? ' selected' : '') + '>' + escHtml(n) + '</option>').join('');
+      }
+
+      async function fetchPrintQueue() {
+        try {
+          const r = await fetch(dbUrl + '/print_queue.json?t=' + Date.now(), { cache: 'no-store' });
+          if (!r.ok) {
+            setConn(false, 'ত্রুটি (' + r.status + ')');
+            return;
+          }
+          setConn(true, 'সংযুক্ত');
+          const raw = (await r.json()) || {};
+          prtAllSlips = Object.entries(raw)
+            .map(([id, d]) => ({ id, ...(d || {}) }))
+            .sort((a, b) => (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0));
+          updatePrtIssuerOptions();
+          renderPrintList();
+        } catch (e) {
+          setConn(false, 'অফলাইন');
+        }
+      }
+
+      async function fetchRemotePrintStatus() {
+        try {
+          const r = await fetch(dbUrl + '/remote_print/' + encodeURIComponent(pcId) + '.json?t=' + Date.now(), { cache: 'no-store' });
+          if (!r.ok) return;
+          const cmd = await r.json();
+          if (!cmd || !cmd.message) return;
+          if (cmd.status === 'completed') setPrtStatus(cmd.message, 'ok');
+          else if (cmd.status === 'error') setPrtStatus(cmd.message, 'err');
+          else if (cmd.status === 'pending') setPrtStatus(cmd.message, 'pending');
+        } catch (e) {}
+      }
+
+      prtSubActive.addEventListener('click', () => {
+        prtTab = 'active';
+        prtSubActive.classList.add('active');
+        prtSubPrinted.classList.remove('active');
+        renderPrintList();
+      });
+      prtSubPrinted.addEventListener('click', () => {
+        prtTab = 'printed';
+        prtSubPrinted.classList.add('active');
+        prtSubActive.classList.remove('active');
+        renderPrintList();
+      });
+      prtIssuerSel.addEventListener('change', () => {
+        prtIssuerFilter = prtIssuerSel.value;
+        localStorage.setItem('saju_remote_print_issuer', prtIssuerFilter);
+        renderPrintList();
+      });
+      prtChkAll.addEventListener('change', () => {
+        if (prtChkAll.checked) prtFiltered.forEach((d) => prtSelectedIds.add(d.id));
+        else prtFiltered.forEach((d) => prtSelectedIds.delete(d.id));
+        renderPrintList();
+      });
+      prtRefreshBtn.addEventListener('click', () => {
+        fetchPrintQueue();
+        fetchRemotePrintStatus();
+      });
+
+      prtSendBtn.addEventListener('click', async () => {
+        const ids = prtFiltered.filter((d) => prtSelectedIds.has(d.id)).map((d) => d.id);
+        if (!ids.length) {
+          setPrtStatus('⚠ প্রিন্ট করার জন্য অন্তত ১টি ডিমান্ড সিলেক্ট করুন।', 'err');
+          return;
+        }
+        const now = Date.now();
+        const payload = {
+          id: 'prt_' + now + '_' + Math.random().toString(36).slice(2, 6),
+          command: 'print_selected',
+          ids: ids,
+          status: 'pending',
+          message: 'PC (' + pcId + ')-তে ' + ids.length + 'টি ডিমান্ডের প্রিন্ট কমান্ড পাঠানো হয়েছে...',
+          createdAt: now,
+          updatedAt: now
+        };
+        prtSendBtn.disabled = true;
+        prtSendBtn.textContent = '⏳ পাঠানো হচ্ছে...';
+        try {
+          const r = await fetch(dbUrl + '/remote_print/' + encodeURIComponent(pcId) + '.json', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!r.ok) {
+            setPrtStatus('✖ Firebase-এ পাঠানো যায়নি (' + r.status + ')।', 'err');
+          } else {
+            setPrtStatus(payload.message, 'pending');
+            setTimeout(fetchRemotePrintStatus, 1400);
+          }
+        } catch (e) {
+          setPrtStatus('✖ নেটওয়ার্ক সমস্যা: ' + e.message, 'err');
+        } finally {
+          prtSendBtn.disabled = false;
+          updatePrtCounters();
+        }
+      });
+
       syncInputs();
+      syncPrintPcLabel();
       fetchStatus();
       fetchPreview();
       startFastPolling();
+      setInterval(() => {
+        if (activeMode === 'print') {
+          fetchPrintQueue();
+          fetchRemotePrintStatus();
+        }
+      }, 2800);
     })();
   </script>
 </body>
