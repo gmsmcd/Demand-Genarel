@@ -561,6 +561,10 @@
           <input type="text" id="pcIdInput" placeholder="pc_1" />
         </div>
         <div class="field">
+          <span>🔒 ফিক্সড ইউজার নাম (Issued By — শুধু এই নামের ডিমান্ড দেখাবে)</span>
+          <input type="text" id="lockedUserInput" placeholder="যেমন: Saju (খালি রাখলে সবাই দেখাবে)" />
+        </div>
+        <div class="field">
           <span>Firebase Realtime Database URL</span>
           <input type="url" id="dbUrlInput" placeholder="https://accessories-inventory-default-rtdb.firebaseio.com" />
         </div>
@@ -599,8 +603,11 @@
 
     <div id="printPane" class="tab-pane">
       <section class="card">
-        <div class="pc-bar" style="margin-bottom:10px;">
-          <div class="pc-chip">📡 Print PC: <span id="prtPcIdLabel">pc_1</span></div>
+        <div class="pc-bar" style="margin-bottom:10px;flex-wrap:wrap;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <div class="pc-chip">📡 PC: <span id="prtPcIdLabel">pc_1</span></div>
+            <button type="button" class="pc-chip" id="prtUserLockBtn" style="cursor:pointer;background:#fef3c7;color:#92400e;border-color:#fcd34d;">👤 User: Set Name ✎</button>
+          </div>
           <button type="button" class="btn-link" id="prtRefreshBtn">🔄 রিফ্রেশ</button>
         </div>
 
@@ -1125,11 +1132,16 @@
       saveSettingsBtn.addEventListener('click', () => {
         pcId = sanitizePcId(pcIdInput.value);
         dbUrl = (dbUrlInput.value.trim() || DEFAULT_DB).replace(/\/+$/, '');
+        lockedUser = (lockedUserInput && lockedUserInput.value.trim()) || '';
         localStorage.setItem('saju_remote_pc', pcId);
         localStorage.setItem('saju_remote_db', dbUrl);
+        if (lockedUser) localStorage.setItem(LOCKED_USER_KEY, lockedUser);
+        else localStorage.removeItem(LOCKED_USER_KEY);
+        syncLockedUserUI();
         lastPreviewUpdatedAt = 0;
         syncInputs();
         syncPrintPcLabel();
+      syncLockedUserUI();
         settingsBox.classList.remove('open');
         if (activeMode === 'print') { fetchPrintQueue(); fetchRemotePrintStatus(); }
         fetchStatus();
@@ -1143,6 +1155,8 @@
       const issuePane = el('issuePane');
       const printPane = el('printPane');
       const prtPcIdLabel = el('prtPcIdLabel');
+      const prtUserLockBtn = el('prtUserLockBtn');
+      const lockedUserInput = el('lockedUserInput');
       const prtRefreshBtn = el('prtRefreshBtn');
       const prtSubActive = el('prtSubActive');
       const prtSubPrinted = el('prtSubPrinted');
@@ -1161,6 +1175,35 @@
       let prtFiltered = [];
       const prtSelectedIds = new Set();
       let prtIssuerFilter = localStorage.getItem('saju_remote_print_issuer') || '';
+      const LOCKED_USER_KEY = 'saju_locked_slip_user';
+      let lockedUser = (localStorage.getItem(LOCKED_USER_KEY) || '').trim();
+
+      function syncLockedUserUI() {
+        if (lockedUserInput) lockedUserInput.value = lockedUser;
+        if (lockedUser) {
+          prtUserLockBtn.textContent = '🔒 User: ' + lockedUser + ' ✎';
+          prtUserLockBtn.style.background = '#dcfce7';
+          prtUserLockBtn.style.color = '#166534';
+          prtUserLockBtn.style.borderColor = '#86efac';
+          prtIssuerSel.style.display = 'none';
+        } else {
+          prtUserLockBtn.textContent = '👤 User: Set Name ✎';
+          prtUserLockBtn.style.background = '#fef3c7';
+          prtUserLockBtn.style.color = '#92400e';
+          prtUserLockBtn.style.borderColor = '#fcd34d';
+          prtIssuerSel.style.display = '';
+        }
+      }
+
+      prtUserLockBtn.addEventListener('click', () => {
+        const next = prompt('আপনার ফিক্সড ইউজার নাম (Issued By) লিখুন। খালি রাখলে সবার ডিমান্ড দেখাবে:', lockedUser);
+        if (next === null) return;
+        lockedUser = next.trim();
+        if (lockedUser) localStorage.setItem(LOCKED_USER_KEY, lockedUser);
+        else localStorage.removeItem(LOCKED_USER_KEY);
+        syncLockedUserUI();
+        renderPrintList();
+      });
 
       function syncPrintPcLabel() {
         if (prtPcIdLabel) prtPcIdLabel.textContent = pcId;
@@ -1207,9 +1250,15 @@
       }
 
       function renderPrintList() {
-        const byIssuer = prtIssuerFilter
-          ? prtAllSlips.filter((d) => String(d.issuedBy || '').trim() === prtIssuerFilter)
-          : prtAllSlips.slice();
+        let byIssuer;
+        if (lockedUser) {
+          const target = lockedUser.toLowerCase();
+          byIssuer = prtAllSlips.filter((d) => String(d.issuedBy || '').trim().toLowerCase() === target);
+        } else {
+          byIssuer = prtIssuerFilter
+            ? prtAllSlips.filter((d) => String(d.issuedBy || '').trim() === prtIssuerFilter)
+            : prtAllSlips.slice();
+        }
         const activeSlips = byIssuer.filter((d) => !d.printed);
         const printedSlips = byIssuer.filter((d) => Boolean(d.printed));
         prtActiveCnt.textContent = activeSlips.length;
@@ -1223,7 +1272,7 @@
         updatePrtCounters();
 
         if (!prtFiltered.length) {
-          prtList.innerHTML = '<div class="empty-items">' + (prtTab === 'active' ? 'নতুন কোনো ডিমান্ড জমা নেই।' : 'প্রিন্ট হওয়া কোনো ডিমান্ড নেই।') + '</div>';
+          prtList.innerHTML = '<div class="empty-items">' + (prtTab === 'active' ? (lockedUser ? ('ইউজার "' + escHtml(lockedUser) + '"-এর নতুন কোনো ডিমান্ড নেই।') : 'নতুন কোনো ডিমান্ড জমা নেই।') : 'প্রিন্ট হওয়া কোনো ডিমান্ড নেই।') + '</div>';
           return;
         }
 
