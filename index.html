@@ -529,7 +529,7 @@
 
       <div class="label-row">
         <label class="input-label" for="demandInput">রিকুইজিশন / ডিমান্ড নাম্বার</label>
-        <span style="font-size:11px;color:#0369a1;font-weight:700;">🎤 English Voice</span>
+        <span id="voiceModeTag" style="font-size:11px;color:#0f766e;font-weight:800;">✨ AI Voice (বাংলা/EN)</span>
       </div>
       <div class="input-wrap">
         <textarea
@@ -544,7 +544,7 @@
       <div class="voice-hint" id="voiceHint"></div>
       <div class="preview-line" id="previewLine"></div>
       <p class="hint">
-        মাইক বাটনে প্রতিবার চাপ দিয়ে নাম্বার বললে আগেরটার পর <strong>স্পেস দিয়ে</strong> নতুন নাম্বার যুক্ত হবে (যেমন: <em>68412 68415</em>)।
+        মাইক বাটনে চাপ দিয়ে <strong>বাংলা বা ইংলিশে</strong> নাম্বার বলে আবার থামানোর বাটনে চাপুন—<strong>AI</strong> নিখুঁতভাবে নাম্বার বুঝে আগেরটার পর স্পেস দিয়ে বসিয়ে দেবে (কোনো Android বিপ শব্দও হবে না)।
       </p>
 
       <button class="btn-primary" id="sendBtn">▶ কম্পিউটারে কাজ শুরু করুন</button>
@@ -567,6 +567,10 @@
         <div class="field">
           <span>Firebase Realtime Database URL</span>
           <input type="url" id="dbUrlInput" placeholder="https://accessories-inventory-default-rtdb.firebaseio.com" />
+        </div>
+        <div class="field">
+          <span>✨ Gemini API Key (AI ভয়েস রিকগনিশনের জন্য — ফ্রি কী)</span>
+          <input type="password" id="geminiKeyInput" placeholder="AIzaSy..." autocomplete="off" />
         </div>
         <button class="btn-sec" id="saveSettingsBtn" style="width:100%; background:#0f172a; color:#fff; border-color:#0f172a;">✔ সেটিংস সেভ করুন</button>
       </div>
@@ -687,33 +691,201 @@
           .filter(Boolean);
       }
 
+      const GEMINI_KEY_STORAGE = 'saju_remote_gemini_key';
+      let geminiApiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+
+      function syncVoiceModeBadge() {
+        if (voiceModeTag) {
+          if (geminiApiKey) {
+            voiceModeTag.textContent = '✨ Gemini AI Voice চালু';
+            voiceModeTag.style.color = '#15803d';
+          } else {
+            voiceModeTag.textContent = '🎤 Voice (সেটিংসে AI Key দিন)';
+            voiceModeTag.style.color = '#0369a1';
+          }
+        }
+        if (geminiKeyInput) geminiKeyInput.value = geminiApiKey;
+      }
+
+      // Normalize Bengali digits (০-৯) and Bengali/English spoken number words
       function parseSpokenEnglishNumber(transcript) {
         let t = ' ' + String(transcript || '').toLowerCase() + ' ';
-        t = t.replace(/\b(comma|and|next|slash)\b/g, ' , ');
-        t = t.replace(/\b(zero|oh|o)\b/g, '0')
-             .replace(/\bone\b/g, '1')
-             .replace(/\btwo\b|\bto\b|\btoo\b/g, '2')
-             .replace(/\bthree\b/g, '3')
-             .replace(/\bfour\b|\bfor\b/g, '4')
-             .replace(/\bfive\b/g, '5')
-             .replace(/\bsix\b/g, '6')
-             .replace(/\bseven\b/g, '7')
-             .replace(/\beight\b/g, '8')
-             .replace(/\bnine\b/g, '9');
-        t = t.replace(/\bdouble\s+(\d)/g, '$1$1').replace(/\btriple\s+(\d)/g, '$1$1$1');
+        const bnDigits = { '০': '0', '১': '1', '২': '2', '৩': '3', '৪': '4', '৫': '5', '৬': '6', '৭': '7', '৮': '8', '৯': '9' };
+        t = t.replace(/[০-৯]/g, (d) => bnDigits[d]);
+        t = t.replace(/\b(comma|and|next|slash|কমা|এবং|তারপর|পরে)\b/g, ' , ');
+        t = t.replace(/\b(zero|oh|o|শূন্য|জিরো)\b/g, '0')
+             .replace(/\b(one|এক|ওয়ান)\b/g, '1')
+             .replace(/\b(two|to|too|দুই|টু)\b/g, '2')
+             .replace(/\b(three|তিন|থ্রি)\b/g, '3')
+             .replace(/\b(four|for|চার|ফোর)\b/g, '4')
+             .replace(/\b(five|পাঁচ|পাচ|ফাইভ)\b/g, '5')
+             .replace(/\b(six|ছয়|ছয়|সিক্স)\b/g, '6')
+             .replace(/\b(seven|সাত|সেভেন)\b/g, '7')
+             .replace(/\b(eight|আট|এইট)\b/g, '8')
+             .replace(/\b(nine|নয়|নয়|নাইন)\b/g, '9');
+        t = t.replace(/\b(double|ডাবল)\s+(\d)/g, '$2$2').replace(/\b(triple|ট্রিপল)\s+(\d)/g, '$2$2$2');
         const parts = t.split(',').map((p) => p.replace(/[^0-9]/g, '')).filter(Boolean);
         return parts.join(' ');
       }
 
-      // ---------- Voice Input (Web Speech API - en-US) ----------
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      let recognition = null;
-      let isListening = false;
+      function appendDemandDigits(cleaned) {
+        if (!cleaned) return;
+        const existing = demandInput.value.trim();
+        demandInput.value = existing ? (existing + ' ' + cleaned) : cleaned;
+        updatePreview();
+      }
 
       function setVoiceHint(text, cls) {
         voiceHint.textContent = text || '';
         voiceHint.className = 'voice-hint' + (cls ? ' ' + cls : '');
       }
+
+      // ---------- Gemini AI Direct Audio Recognition (No Android Beep!) ----------
+      let mediaRecorder = null;
+      let audioChunks = [];
+      let isAiRecording = false;
+      let activeStream = null;
+
+      function blobToBase64(blob) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const res = String(reader.result || '');
+            const idx = res.indexOf(',');
+            resolve(idx !== -1 ? res.slice(idx + 1) : res);
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+      }
+
+      async function transcribeWithGemini(audioBlob) {
+        const mimeType = (audioBlob.type || 'audio/webm').split(';')[0] || 'audio/webm';
+        const b64 = await blobToBase64(audioBlob);
+        const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+        const prompt =
+          'You are an accurate requisition/demand number extractor for a factory store app in Bangladesh. ' +
+          'The speaker speaks in Bengali, English, or Banglish and says one or more demand/requisition numbers (usually 4 to 7 digits each, e.g. 68412 or "আটষট্টি হাজার চারশো বারো" or "six eight four one two"). ' +
+          'Listen carefully and output ONLY the exact digits separated by a single space (example: 68412 or 68412 68415). ' +
+          'Do NOT include any explanation, punctuation, words, or markdown. If no number is spoken, output exactly NONE.';
+
+        let lastErr = '';
+        for (const model of models) {
+          try {
+            const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(geminiApiKey);
+            const r = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [
+                    { text: prompt },
+                    { inline_data: { mime_type: mimeType, data: b64 } }
+                  ]
+                }],
+                generationConfig: { temperature: 0, maxOutputTokens: 64 }
+              })
+            });
+            if (!r.ok) {
+              const errTxt = await r.text().catch(() => r.statusText);
+              lastErr = 'HTTP ' + r.status + ': ' + errTxt.slice(0, 120);
+              if (r.status === 400 || r.status === 403 || r.status === 401) break;
+              continue;
+            }
+            const data = await r.json();
+            const txt = (((data.candidates || [])[0] || {}).content || {}).parts
+              ? data.candidates[0].content.parts.map((p) => p.text || '').join(' ').trim()
+              : '';
+            return { ok: true, text: txt, model };
+          } catch (e) {
+            lastErr = e && e.message ? e.message : String(e);
+          }
+        }
+        return { ok: false, error: lastErr || 'Gemini API থেকে রেসপন্স আসেনি।' };
+      }
+
+      async function toggleAiVoiceRecording() {
+        if (isAiRecording && mediaRecorder) {
+          try { mediaRecorder.stop(); } catch (e) {}
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          setVoiceHint('⚠ এই ব্রাউজারে অডিও রেকর্ডিং সাপোর্ট নেই।', 'err');
+          return;
+        }
+        try {
+          activeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const prefTypes = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];
+          let chosenMime = '';
+          if (window.MediaRecorder && MediaRecorder.isTypeSupported) {
+            chosenMime = prefTypes.find((t) => MediaRecorder.isTypeSupported(t)) || '';
+          }
+          audioChunks = [];
+          mediaRecorder = chosenMime ? new MediaRecorder(activeStream, { mimeType: chosenMime }) : new MediaRecorder(activeStream);
+
+          mediaRecorder.onstart = () => {
+            isAiRecording = true;
+            micBtn.classList.add('listening');
+            micBtn.textContent = '⏹';
+            setVoiceHint('🔴 AI শুনছে... বাংলা/ইংলিশে নাম্বার বলে আবার চাপুন', 'rec');
+          };
+
+          mediaRecorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
+          };
+
+          mediaRecorder.onstop = async () => {
+            isAiRecording = false;
+            micBtn.classList.remove('listening');
+            micBtn.textContent = '🎤';
+            if (activeStream) {
+              try { activeStream.getTracks().forEach((tr) => tr.stop()); } catch (e) {}
+              activeStream = null;
+            }
+            const blob = new Blob(audioChunks, { type: (mediaRecorder && mediaRecorder.mimeType) || 'audio/webm' });
+            if (blob.size < 400) {
+              setVoiceHint('কোনো শব্দ রেকর্ড হয়নি। আবার বলুন।', 'err');
+              return;
+            }
+            setVoiceHint('✨ Gemini AI নাম্বার বিশ্লেষণ করছে...', '');
+            const res = await transcribeWithGemini(blob);
+            if (!res.ok) {
+              setVoiceHint('✖ AI ত্রুটি: ' + res.error, 'err');
+              return;
+            }
+            const raw = String(res.text || '').trim();
+            if (!raw || /^NONE$/i.test(raw)) {
+              setVoiceHint('⚠ কোনো নাম্বার বোঝা যায়নি। আবার স্পষ্ট করে বলুন।', 'err');
+              return;
+            }
+            const nums = (raw.match(/\d+/g) || []).join(' ');
+            if (nums) {
+              appendDemandDigits(nums);
+              setVoiceHint('✔ AI যুক্ত করেছে: ' + nums, '');
+            } else {
+              const fallback = parseSpokenEnglishNumber(raw);
+              if (fallback) {
+                appendDemandDigits(fallback);
+                setVoiceHint('✔ AI যুক্ত করেছে: ' + fallback, '');
+              } else {
+                setVoiceHint('⚠ নাম্বার পাওয়া যায়নি ("' + raw + '")।', 'err');
+              }
+            }
+          };
+
+          mediaRecorder.start();
+        } catch (e) {
+          isAiRecording = false;
+          micBtn.classList.remove('listening');
+          micBtn.textContent = '🎤';
+          setVoiceHint('✖ মাইক্রোফোন পারমিশন দিন (Chrome সেটিংস থেকে)।', 'err');
+        }
+      }
+
+      // ---------- Fallback Browser SpeechRecognition (when no Gemini API Key) ----------
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognition = null;
+      let isListening = false;
 
       if (SpeechRec) {
         recognition = new SpeechRec();
@@ -728,7 +900,6 @@
           micBtn.textContent = '⏹';
           setVoiceHint('🔴 শুনছি... ইংলিশে নাম্বার বলুন', 'rec');
         };
-
         recognition.onresult = (event) => {
           let interim = '';
           let finalTxt = '';
@@ -741,29 +912,19 @@
           if (finalTxt.trim()) {
             const cleaned = parseSpokenEnglishNumber(finalTxt);
             if (cleaned) {
-              const existing = demandInput.value.trim();
-              demandInput.value = existing ? (existing + ' ' + cleaned) : cleaned;
-              updatePreview();
+              appendDemandDigits(cleaned);
               setVoiceHint('✔ যোগ করা হয়েছে: ' + cleaned, '');
             } else {
               setVoiceHint('⚠ নাম্বার বোঝা যায়নি ("' + finalTxt.trim() + '")। আবার বলুন।', 'err');
             }
           }
         };
-
         recognition.onerror = (e) => {
           isListening = false;
           micBtn.classList.remove('listening');
           micBtn.textContent = '🎤';
-          if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-            setVoiceHint('✖ মাইক্রোফোন পারমিশন দিন (Chrome সেটিংস থেকে)।', 'err');
-          } else if (e.error === 'no-speech') {
-            setVoiceHint('কোনো শব্দ শোনা যায়নি। আবার চেষ্টা করুন।', 'err');
-          } else {
-            setVoiceHint('ভয়েস সমস্যা: ' + e.error, 'err');
-          }
+          setVoiceHint('ভয়েস সমস্যা: ' + e.error, 'err');
         };
-
         recognition.onend = () => {
           isListening = false;
           micBtn.classList.remove('listening');
@@ -772,8 +933,12 @@
       }
 
       micBtn.addEventListener('click', () => {
+        if (geminiApiKey) {
+          toggleAiVoiceRecording();
+          return;
+        }
         if (!SpeechRec || !recognition) {
-          setVoiceHint('⚠ এই ব্রাউজার বা লোকাল ফাইলে ভয়েস সাপোর্ট নেই। Chrome-এ ওপেন করুন।', 'err');
+          setVoiceHint('⚠ সেটিংসে গিয়ে একটি ফ্রি Gemini API Key বসান, তাহলে AI ভয়েস চালু হবে।', 'err');
           return;
         }
         if (isListening) { try { recognition.stop(); } catch (e) {} return; }
@@ -1138,6 +1303,11 @@
         if (lockedUser) localStorage.setItem(LOCKED_USER_KEY, lockedUser);
         else localStorage.removeItem(LOCKED_USER_KEY);
         syncLockedUserUI();
+      syncVoiceModeBadge();
+        geminiApiKey = (geminiKeyInput && geminiKeyInput.value.trim()) || '';
+        if (geminiApiKey) localStorage.setItem(GEMINI_KEY_STORAGE, geminiApiKey);
+        else localStorage.removeItem(GEMINI_KEY_STORAGE);
+        syncVoiceModeBadge();
         lastPreviewUpdatedAt = 0;
         syncInputs();
         syncPrintPcLabel();
@@ -1157,6 +1327,8 @@
       const prtPcIdLabel = el('prtPcIdLabel');
       const prtUserLockBtn = el('prtUserLockBtn');
       const lockedUserInput = el('lockedUserInput');
+      const geminiKeyInput = el('geminiKeyInput');
+      const voiceModeTag = el('voiceModeTag');
       const prtRefreshBtn = el('prtRefreshBtn');
       const prtSubActive = el('prtSubActive');
       const prtSubPrinted = el('prtSubPrinted');
