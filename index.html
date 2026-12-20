@@ -536,7 +536,8 @@
           id="demandInput"
           class="demand-input"
           rows="2"
-          inputmode="text"
+          inputmode="numeric"
+          pattern="[0-9 ]*"
           placeholder="68412 অথবা মাইকে বলুন"
         ></textarea>
         <button class="mic-btn" id="micBtn" type="button" title="ইংলিশে নাম্বার বলুন">🎤</button>
@@ -569,7 +570,10 @@
           <input type="url" id="dbUrlInput" placeholder="https://accessories-inventory-default-rtdb.firebaseio.com" />
         </div>
         <div class="field">
-          <span>✨ Gemini API Key (AI ভয়েস রিকগনিশনের জন্য — ফ্রি কী)</span>
+          <span style="display:flex;justify-content:space-between;align-items:center;">
+            <span>✨ Gemini API Key (AI ভয়েস)</span>
+            <button type="button" id="toggleKeyVisBtn" style="background:none;border:none;color:#0f766e;font-size:11.5px;font-weight:700;cursor:pointer;padding:0;">👁 দেখান</button>
+          </span>
           <input type="password" id="geminiKeyInput" placeholder="AIzaSy..." autocomplete="off" />
         </div>
         <button class="btn-sec" id="saveSettingsBtn" style="width:100%; background:#0f172a; color:#fff; border-color:#0f172a;">✔ সেটিংস সেভ করুন</button>
@@ -654,6 +658,9 @@
       const clearBtn = el('clearBtn');
       const repeatBtn = el('repeatBtn');
       const toggleSettingsBtn = el('toggleSettingsBtn');
+      const lockedUserInput = el('lockedUserInput');
+      const geminiKeyInput = el('geminiKeyInput');
+      const voiceModeTag = el('voiceModeTag');
       const settingsBox = el('settingsBox');
       const pcIdInput = el('pcIdInput');
       const dbUrlInput = el('dbUrlInput');
@@ -1273,7 +1280,11 @@
         }, 1800);
       }
 
-      demandInput.addEventListener('input', updatePreview);
+      demandInput.addEventListener('input', () => {
+        const cleaned = demandInput.value.replace(/[^0-9\s,]/g, '').replace(/,/g, ' ');
+        if (cleaned !== demandInput.value) demandInput.value = cleaned;
+        updatePreview();
+      });
       demandInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && !e.shiftKey) {
           e.preventDefault();
@@ -1293,7 +1304,19 @@
         }
       });
 
-      toggleSettingsBtn.addEventListener('click', () => settingsBox.classList.toggle('open'));
+      const toggleKeyVisBtn = el('toggleKeyVisBtn');
+      if (toggleKeyVisBtn && geminiKeyInput) {
+        toggleKeyVisBtn.addEventListener('click', () => {
+          const isPw = geminiKeyInput.type === 'password';
+          geminiKeyInput.type = isPw ? 'text' : 'password';
+          toggleKeyVisBtn.textContent = isPw ? '🙈 লুকান' : '👁 দেখান';
+        });
+      }
+      toggleSettingsBtn.addEventListener('click', () => {
+        const opening = !settingsBox.classList.contains('open');
+        settingsBox.classList.toggle('open');
+        if (opening) syncVoiceModeBadge();
+      });
       saveSettingsBtn.addEventListener('click', () => {
         pcId = sanitizePcId(pcIdInput.value);
         dbUrl = (dbUrlInput.value.trim() || DEFAULT_DB).replace(/\/+$/, '');
@@ -1302,16 +1325,14 @@
         localStorage.setItem('saju_remote_db', dbUrl);
         if (lockedUser) localStorage.setItem(LOCKED_USER_KEY, lockedUser);
         else localStorage.removeItem(LOCKED_USER_KEY);
-        syncLockedUserUI();
-      syncVoiceModeBadge();
         geminiApiKey = (geminiKeyInput && geminiKeyInput.value.trim()) || '';
         if (geminiApiKey) localStorage.setItem(GEMINI_KEY_STORAGE, geminiApiKey);
         else localStorage.removeItem(GEMINI_KEY_STORAGE);
+        syncLockedUserUI();
         syncVoiceModeBadge();
         lastPreviewUpdatedAt = 0;
         syncInputs();
         syncPrintPcLabel();
-      syncLockedUserUI();
         settingsBox.classList.remove('open');
         if (activeMode === 'print') { fetchPrintQueue(); fetchRemotePrintStatus(); }
         fetchStatus();
@@ -1326,9 +1347,6 @@
       const printPane = el('printPane');
       const prtPcIdLabel = el('prtPcIdLabel');
       const prtUserLockBtn = el('prtUserLockBtn');
-      const lockedUserInput = el('lockedUserInput');
-      const geminiKeyInput = el('geminiKeyInput');
-      const voiceModeTag = el('voiceModeTag');
       const prtRefreshBtn = el('prtRefreshBtn');
       const prtSubActive = el('prtSubActive');
       const prtSubPrinted = el('prtSubPrinted');
@@ -1585,6 +1603,7 @@
 
       syncInputs();
       syncPrintPcLabel();
+      syncVoiceModeBadge();
       fetchStatus();
       fetchPreview();
       startFastPolling();
