@@ -502,33 +502,42 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* ===== Mobile app style ===== */
-    :root{--bg:#f2f4f7;--card:#fff;--line:#e5e7eb;--radius:14px;--primary:#0f766e}
-    @media (prefers-color-scheme:dark){:root{--bg:#0f1419;--card:#1a2129;--ink:#e8edf2;--muted:#8b98a5;--line:#2a333d}
-      textarea.demand-input,.field input,.btn-sec,.prt-sel,.ai-ask input{background:#222b35!important;color:#e8edf2!important;border-color:#2f3a46!important}}
-    body{background:var(--bg);font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Bengali",Roboto,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom));-webkit-user-select:none;user-select:none}
-    textarea,input{-webkit-user-select:text;user-select:text}
-    .topbar{background:var(--primary);padding:calc(12px + env(safe-area-inset-top)) 16px 14px;box-shadow:0 1px 0 rgba(0,0,0,.12)}
-    .brand h1{font-size:19px;font-weight:700;letter-spacing:0}
-    .container{margin-top:12px}
-    .card{box-shadow:0 1px 2px rgba(0,0,0,.06);border:1px solid var(--line);border-radius:var(--radius)}
-    textarea.demand-input{border-radius:12px;border:1.5px solid var(--line)}
-    .btn-primary,.btn-save-erp{background:var(--primary);border-radius:12px;box-shadow:none;font-weight:700;min-height:50px}
-    .btn-primary:active,.btn-save-erp:active{transform:scale(.98);filter:brightness(.92)}
-    .mic-btn{background:#e6f4f2;border-color:#cfe8e5;color:var(--primary)}
-    /* bottom tab bar */
-    .mode-nav{position:fixed!important;left:0;right:0;bottom:0;top:auto!important;margin:0!important;z-index:50;display:grid!important;grid-template-columns:1fr 1fr;gap:0!important;padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important;background:var(--card)!important;border-top:1px solid var(--line);border-radius:0!important;box-shadow:0 -2px 10px rgba(0,0,0,.06)}
-    .mode-btn{background:transparent!important;border:none!important;box-shadow:none!important;color:var(--muted)!important;border-radius:10px!important;font-size:13px;font-weight:700;padding:10px 6px!important}
-    .mode-btn.active{color:var(--primary)!important;background:rgba(15,118,110,.10)!important}
-    /* AI card (plain) */
-    .ai-card h3{margin:0 0 4px;font-size:15px;font-weight:700}
-    .ai-badge{font-size:10px;font-weight:700;color:var(--primary);background:#e6f4f2;padding:2px 8px;border-radius:999px}
-    .ai-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-    .ai-btn{border:none;border-radius:12px;padding:11px 10px;font-size:13px;font-weight:700;color:#fff;background:var(--primary);cursor:pointer}
-    .ai-btn.alt{background:#334155}.ai-btn:disabled{opacity:.6}
-    .ai-ask{display:flex;gap:6px}.ai-ask input{flex:1;padding:11px 12px;border-radius:12px;border:1px solid var(--line);font:inherit;font-size:13.5px;background:#fff;color:inherit}
-    .ai-out{margin-top:10px;font-size:13.5px;line-height:1.6;white-space:pre-wrap}
-    .ai-out.show{padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+    /* ===== Android / Material style ===== */
+    :root{--bg:#f4f6f8;--card:#fff;--line:#e3e7ec;--radius:12px;--primary:#0f766e}
+    @media (prefers-color-scheme:dark){:root{--bg:#10151a;--card:#1a2129;--ink:#e8edf2;--muted:#8b98a5;--line:#2a333d}
+      textarea.demand-input,.field input,.btn-sec,.prt-sel{background:#222b35!important;color:#e8edf2!important;border-color:#2f3a46!important}}
+    html{-webkit-text-size-adjust:100%}
+    body{background:var(--bg);font-family:Roboto,"Noto Sans Bengali",system-ui,sans-serif;font-size:14px;padding-bottom:calc(64px + env(safe-area-inset-bottom));-webkit-user-select:none;user-select:none;overflow-x:hidden}
+    textarea,input,select{-webkit-user-select:text;user-select:text;max-width:100%}
+    .topbar{background:var(--primary);padding:calc(8px + env(safe-area-inset-top)) 14px 10px;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+    .brand h1{font-size:17px;font-weight:600}
+    .brand p{font-size:11px;margin-top:1px}
+    .conn-pill{padding:4px 9px;font-size:10.5px}
+    .container{margin-top:10px;padding:0 10px}
+    .card{padding:12px;margin-bottom:10px;border-radius:var(--radius);border:none;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+    .pc-bar{margin-bottom:8px}
+    .pc-chip{padding:4px 9px;font-size:11.5px}
+    .label-row{margin-bottom:5px}
+    label.input-label{font-size:13px}
+    textarea.demand-input{font-size:17px;padding:10px 52px 10px 12px;border-radius:10px;border:1.5px solid var(--line);min-height:48px}
+    .mic-btn{width:36px;height:36px;right:8px;border-radius:50%;font-size:16px;background:#e6f4f2;border-color:#cfe8e5;color:var(--primary)}
+    .voice-hint{min-height:0;margin-top:4px;font-size:11px}
+    .preview-line{min-height:0;margin-top:3px;font-size:11.5px}
+    .hint{font-size:11px;margin:3px 0 8px}
+    .btn-primary,.btn-save-erp{width:100%;min-height:42px;padding:10px 14px;font-size:14px;font-weight:600;border-radius:10px;background:var(--primary);box-shadow:0 1px 3px rgba(0,0,0,.25);text-transform:none}
+    .btn-primary:active,.btn-save-erp:active{filter:brightness(.9);transform:none}
+    .btn-erp-refresh{min-height:38px;margin-top:8px;padding:8px 12px;font-size:13px;border-radius:10px}
+    .row-actions{gap:8px;margin-top:8px}
+    .btn-sec{padding:8px 10px;font-size:12.5px;font-weight:600;border-radius:8px;min-height:38px}
+    .btn-link{font-size:12px;padding:6px 4px}
+    .field{margin-bottom:8px}.field span{font-size:11.5px;margin-bottom:3px}
+    .field input{padding:9px 11px;font-size:13px;border-radius:8px}
+    .settings-box{margin-top:8px;padding-top:10px}
+    .status-head{margin-bottom:6px}
+    /* bottom navigation */
+    .mode-nav{position:fixed!important;left:0;right:0;bottom:0;top:auto!important;margin:0!important;z-index:50;display:grid!important;grid-template-columns:1fr 1fr;gap:0!important;padding:0 0 env(safe-area-inset-bottom)!important;background:var(--card)!important;border-top:1px solid var(--line);border-radius:0!important;box-shadow:0 -1px 6px rgba(0,0,0,.08)}
+    .mode-btn{background:transparent!important;border:none!important;box-shadow:none!important;color:var(--muted)!important;border-radius:0!important;font-size:12.5px;font-weight:600;padding:11px 4px!important;min-height:48px;border-top:3px solid transparent!important}
+    .mode-btn.active{color:var(--primary)!important;border-top-color:var(--primary)!important}
   </style>
 </head>
 <body>
@@ -620,17 +629,6 @@
         <div class="empty-items">এখনো কোনো আইটেম লোড হয়নি।</div>
       </div>
       <button class="btn-save-erp" id="saveErpBtn" type="button" style="display:none;">💾 Save (PC-তে সেভ করুন)</button>
-    </section>
-
-    <section class="card ai-card" id="aiCard">
-      <h3>AI সহকারী <span class="ai-badge">Gemini</span></h3>
-      <div class="hint" style="margin:0">লোড হওয়া আইটেম বিশ্লেষণ করে ভুল/ঝুঁকি ধরে দেয়, অথবা প্রশ্ন করুন।</div>
-      <div class="ai-row">
-        <button type="button" class="ai-btn" id="aiAnalyzeBtn">🔍 আইটেম চেক করুন</button>
-        <button type="button" class="ai-btn alt" id="aiSummaryBtn">📝 সারসংক্ষেপ</button>
-      </div>
-      <div class="ai-ask"><input id="aiAskInput" placeholder="যেমন: কোন আইটেমের স্টক কম?" /><button type="button" class="ai-btn" id="aiAskBtn" style="padding:0 16px">জিজ্ঞেস</button></div>
-      <div class="ai-out" id="aiOut"></div>
     </section>
 
     <section class="card">
@@ -1641,38 +1639,6 @@
           updatePrtCounters();
         }
       });
-
-      // ---------- AI Assistant (Gemini text) ----------
-      const aiOut = el('aiOut');
-      async function askGemini(task) {
-        if (!geminiApiKey) { aiOut.className = 'ai-out show'; aiOut.textContent = '⚠ সেটিংসে Gemini API Key দিন।'; return; }
-        if (!currentPreview || !(currentPreview.items || []).length) { aiOut.className = 'ai-out show'; aiOut.textContent = '⚠ আগে PC থেকে আইটেম লোড করুন।'; return; }
-        const data = {
-          demandNo: currentPreview.demandNo, department: currentPreview.department,
-          items: currentPreview.items.map((it) => ({ name: it.itemName, issueQty: editedQtyMap[it.inputId || ('row_' + it.rowIndex)] ?? it.issueQty, stock: it.currentStock }))
-        };
-        const prompt = 'তুমি একটি গার্মেন্টস/টেক্সটাইল ফ্যাক্টরির স্টোর ইস্যু সহকারী। নিচের ডিমান্ড ডেটা (JSON) দেখে সহজ বাংলায়, সংক্ষেপে (সর্বোচ্চ ১২ লাইন) উত্তর দাও।\nকাজ: ' + task + '\nডেটা: ' + JSON.stringify(data);
-        aiOut.className = 'ai-out show'; aiOut.textContent = '⏳ AI ভাবছে...';
-        document.querySelectorAll('.ai-btn').forEach((b) => b.disabled = true);
-        try {
-          let text = '', err = '';
-          for (const m of ['gemini-2.5-flash', 'gemini-2.0-flash']) {
-            const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent?key=' + encodeURIComponent(geminiApiKey), {
-              method: 'POST', headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.3, maxOutputTokens: 700 } })
-            });
-            if (!r.ok) { err = 'HTTP ' + r.status; continue; }
-            const j = await r.json();
-            text = (((j.candidates || [])[0] || {}).content || {}).parts?.map((p) => p.text || '').join('') || '';
-            if (text) break;
-          }
-          aiOut.textContent = text.replace(/[*#`]/g, '').trim() || ('✖ উত্তর পাওয়া যায়নি ' + err);
-        } catch (e) { aiOut.textContent = '✖ নেটওয়ার্ক সমস্যা: ' + e.message; }
-        document.querySelectorAll('.ai-btn').forEach((b) => b.disabled = false);
-      }
-      el('aiAnalyzeBtn').addEventListener('click', () => askGemini('প্রতিটি আইটেমের issueQty স্টকের চেয়ে বেশি কিনা, অস্বাভাবিক পরিমাণ (খুব বড়/শূন্য/দশমিক ভুল) আছে কিনা চেক করো। সমস্যা থাকলে নাম ধরে বলো, না থাকলে "সব ঠিক আছে" বলো।'));
-      el('aiSummaryBtn').addEventListener('click', () => askGemini('এই ডিমান্ডের একটি ছোট সারসংক্ষেপ দাও: বিভাগ, মোট আইটেম, মূল আইটেমগুলো ও মোট পরিমাণের ধারণা।'));
-      el('aiAskBtn').addEventListener('click', () => { const q = el('aiAskInput').value.trim(); if (q) askGemini('ব্যবহারকারীর প্রশ্নের উত্তর দাও: ' + q); });
 
       syncInputs();
       syncPrintPcLabel();
